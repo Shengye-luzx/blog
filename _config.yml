@@ -1,0 +1,105 @@
+# ==========================================================================
+# 站点设置
+# 这个文件控制博客的大部分信息，改完 push 就会自动重新构建
+# ==========================================================================
+
+title: 路智翔 Blog
+SEOTitle: 路智翔的博客 | Luzx Blog
+header-img: img/home-bg.jpg
+description: "这里是路智翔（Luzx）的个人博客，记录大模型后训练、Agent 与记忆系统方面的学习笔记。"
+keyword: "路智翔, Luzx, 大模型后训练, LLM, Agent, 记忆系统, 中国科学技术大学, USTC, 博客, 学习笔记"
+url: "https://shengye-luzx.github.io" # 站点域名（不含子路径）
+baseurl: "/blog" # 博客部署在项目仓库 blog 下，所以是 /blog
+
+# 允许展示未来日期的文章
+future: true
+
+# 社交链接（不填就不会显示对应图标）
+RSS: true
+github_username: Shengye-luzx
+# weibo_username:
+# zhihu_username:
+# twitter_username:
+# facebook_username:
+# linkedin_username:
+
+
+# ------------------------------ 构建设置 ------------------------------
+
+highlighter: rouge
+permalink: pretty
+paginate: 10
+
+exclude:
+  [
+    "README.md",
+    "scripts",
+    "node_modules",
+    ".gitignore",
+  ]
+
+anchorjs: true # 标题右侧的锚点链接
+
+# 分页插件（GitHub Pages 原生支持 jekyll-paginate）
+plugins: [jekyll-paginate]
+
+
+# ------------------------------ Markdown 设置 ------------------------------
+
+markdown: kramdown
+kramdown:
+  input: GFM # 使用 GitHub Flavored Markdown
+  syntax_highlighter_opts:
+    span:
+      line_numbers: false
+    block:
+      line_numbers: true
+      start_line: 1
+
+
+# ------------------------------ 评论设置 ------------------------------
+
+# Disqus 评论区：填上 shortname 才会启用，不填就完全不显示评论区
+# disqus_username:
+
+# 网易云跟帖（已停用，保留开关）
+netease_comment: false
+
+
+# ------------------------------ 统计设置 ------------------------------
+
+# 百度统计（可选，填上就会生效）
+# ba_track_id:
+
+# Google Analytics（可选，填上就会生效）
+# ga_track_id:
+# ga_domain:
+
+
+# ------------------------------ 侧边栏 ------------------------------
+
+sidebar: true # 是否显示侧边栏
+sidebar-about-description: "路智翔（Luzx）<br>USTC 电子信息硕士在读"
+sidebar-avatar: "/img/avatar.png" # 相对于站点根目录，模板会自动补上 baseurl
+
+
+# ------------------------------ 特色标签 ------------------------------
+
+featured-tags: true # 是否在侧边栏显示标签
+featured-condition-size: 0 # 标签下文章数量超过该值才会显示（0 表示只要有文章就显示）
+
+
+# ------------------------------ 其他 ------------------------------
+
+chrome-tab-theme-color: "#000000"
+service-worker: false # PWA 离线缓存，关掉即可
+page-mathjax: false # 是否在列表页加载 MathJax；单篇文章可在 front matter 写 mathjax: true
+
+
+# ------------------------------ 友情链接 ------------------------------
+
+# 想加友链就取消下面注释并改成你的朋友：
+# friends:
+#   [
+#     { title: "朋友名字", href: "https://example.com/" },
+#   ]
