@@ -4,7 +4,7 @@ title: "你好，世界：给自己的第一篇文章"
 subtitle: "把学过的东西写下来，才算真的学会了"
 date: 2026-12-22 10:00:00
 author: "路智翔"
-header-img: "img/home-bg.jpg"
+header-img: "img/post-bg.jpg"
 catalog: true
 tags: ["随笔"]
 ---

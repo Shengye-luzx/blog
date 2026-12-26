@@ -4,7 +4,7 @@ title: "这个主页和博客是怎么搭起来的"
 subtitle: "主页自己写，博客用开源的 Hux Blog，全部免费托管在 GitHub Pages"
 date: 2026-12-21 10:00:00
 author: "路智翔"
-header-img: "img/home-bg.jpg"
+header-img: "img/post-bg.jpg"
 catalog: true
 tags: ["建站", "GitHub Pages"]
 ---

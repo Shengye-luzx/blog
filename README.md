@@ -60,7 +60,7 @@ tags: ["LLM", "强化学习"]
 | `date` | 发布时间，决定排序 |
 | `tags` | 标签，会出现在归档页与侧边栏「FEATURED TAGS」 |
 | `catalog: true` | 在文章右侧生成目录 |
-| `header-img` | 文章顶部头图，默认用 `img/home-bg.jpg` |
+| `header-img` | 文章顶部头图，默认用 `img/post-bg.jpg` |
 | `mathjax: true` | 需要渲染 `$...$` 公式时加上 |
 | `header-style: text` | 用纯色文字头图代替图片 |
 | `no-catalog: true` | 不显示右侧目录 |

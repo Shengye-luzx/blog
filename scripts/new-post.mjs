@@ -65,7 +65,7 @@ title: "${title.replace(/"/g, '\\"')}"
 subtitle: "${subtitle.replace(/"/g, '\\"')}"
 date: ${dateStr} ${timeStr}
 author: "路智翔"
-header-img: "img/home-bg.jpg"
+header-img: "img/post-bg.jpg"
 catalog: true
 tags: [${tags.map((t) => `"${t}"`).join(', ')}]
 ---

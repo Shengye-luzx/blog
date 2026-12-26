@@ -1695,10 +1695,19 @@ img::-moz-selection {
   overflow-y: hidden;
 }
 
-/* 自定义覆盖：加高 HOME / ABOUT / ARCHIVE 的头部，让背景图展示更完整 */
+/* 自定义覆盖：首页/关于/归档/文章页统一 440px 头部，背景图底部对齐 */
 @media only screen and (min-width: 768px) {
-  .intro-header .site-heading {
-    padding: 180px 0;
+  .intro-header {
+    height: 440px;
+    display: flex;
+    align-items: center;
+  }
+  .intro-header .container {
+    width: 100%;
+  }
+  .intro-header .site-heading,
+  .intro-header .post-heading {
+    padding: 0;
   }
 }
 @media only screen and (max-width: 767px) {
