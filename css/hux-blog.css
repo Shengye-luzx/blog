@@ -1709,9 +1709,17 @@ img::-moz-selection {
   .intro-header .post-heading {
     padding: 0;
   }
+  .intro-header .site-heading .subheading {
+    font-size: 26px;
+    margin-top: 24px;
+  }
 }
 @media only screen and (max-width: 767px) {
   .intro-header .site-heading {
     padding: 120px 0 100px;
+  }
+  .intro-header .site-heading .subheading {
+    font-size: 20px;
+    margin-top: 16px;
   }
 }
