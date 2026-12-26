@@ -1698,11 +1698,11 @@ img::-moz-selection {
 /* 自定义覆盖：加高 HOME / ABOUT / ARCHIVE 的头部，让背景图展示更完整 */
 @media only screen and (min-width: 768px) {
   .intro-header .site-heading {
-    padding: 220px 0;
+    padding: 300px 0;
   }
 }
 @media only screen and (max-width: 767px) {
   .intro-header .site-heading {
-    padding: 120px 0 100px;
+    padding: 140px 0 120px;
   }
 }
