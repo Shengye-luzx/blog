@@ -3,11 +3,16 @@
     @param {boolean} short
 {% endcomment %}
 
+{% assign header_img = page.header-img %}
+{% if header_img == nil or header_img == '' %}
+    {% if include.type == 'post' %}{% assign header_img = 'img/post-bg.jpg' %}{% else %}{% assign header_img = site.header-img %}{% endif %}
+{% endif %}
+
 {% if include.type == 'post' or include.type == 'page' %}
 <style type="text/css">
     header.intro-header{
         position: relative;
-        background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}');
+        background-image: url('{{ site.baseurl }}/{{ header_img }}');
         background: {{ page.header-bg-css }};
     }
 
@@ -93,7 +98,7 @@
 {% endif %}
 
 {% if include.type == 'page' %}
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}'); background-position: center bottom;">
+<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{{ header_img }}'); background-position: center bottom;">
   <div class="header-mask"></div>
   <div class="container">
     <div class="row">
