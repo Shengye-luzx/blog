@@ -1,27 +1,18 @@
-# 路智翔的博客（Hux Blog 主题）
+# Luzx 的博客（Hux Blog 主题）
 
-路智翔（Luzx）的个人博客，基于 Jekyll + Hux Blog 主题，托管在 GitHub Pages：
+Luzx 个人博客，基于 Jekyll + Hux Blog 主题，托管在 GitHub Pages：
 
 - **博客**：<https://shengye-luzx.github.io/blog/>
 - **仓库**：<https://github.com/Shengye-luzx/blog>
 
-主题来自开源的 [Hux Blog](https://github.com/Huxpro/huxpro.github.io)（[Apache-2.0](https://github.com/Shengye-luzx/blog/blob/main/LICENSE) 协议），在其基础上做了清理与适配（去掉原作者的个人内容、统计/评论/广告配置，部署到 `/blog/` 子路径）。文章与站点配置均为自己的内容。
-
-## 主题定制说明
-
-在原主题基础上做的调整：
-
-- **头图统一为 2560×580（4.4:1）横幅**：HOME 用 `img/home-bg.jpg`，ABOUT 用 `img/about-bg.jpg`，ARCHIVE 用 `img/archive-bg.jpg`，文章页默认用 `img/post-bg.jpg`（`_includes/intro-header.html` 中处理）
-- **头部样式统一**：HOME / ABOUT / ARCHIVE / 文章页头部固定 440px 高，背景底部对齐，默认 40% 暗色遮罩（页面 front matter 可用 `header-mask` 覆盖）
-- **标语样式**：页面标语字号 26px、与标题间距 24px
-- 覆盖样式集中在 `css/hux-blog.css` 和 `css/hux-blog.min.css` 文件末尾的「自定义覆盖」段落
+主题来自开源的 [Hux Blog](https://github.com/Huxpro/huxpro.github.io)（[Apache-2.0](https://github.com/Shengye-luzx/blog/blob/main/LICENSE) 协议）。
 
 ## 目录结构
 
 ```
 .
-├── _config.yml              # ⭐ 站点配置：标题、描述、头像、社交链接、分页、友链……
-├── _posts/                  # ⭐ 文章：一个 Markdown 文件一篇（YYYY-MM-DD-标题.md）
+├── _config.yml              # 站点配置：标题、描述、头像、社交链接、分页、友链……
+├── _posts/                  # 文章：一个 Markdown 文件一篇（YYYY-MM-DD-标题.md）
 ├── _includes/               # 页面片段（导航、页脚、侧边栏、头图模板 intro-header.html…）
 │   └── about/zh.md, en.md   # 关于页正文（中 / 英）
 ├── _layouts/                # 页面模板（default / page / post / keynote）
