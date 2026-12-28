@@ -33,7 +33,7 @@ tags: ["论文笔记", "LLM", "人格控制"]
 
 整篇论文可以记三个数字：
 
-- **166 条**：公开语料一共 166 条 atom，平均效应量 |d| = 0.51；10 个子库从 7 条到 20 条不等。
+- **166 条**：公开语料一共 166 条 atom，平均效应量 \|d\| = 0.51；10 个子库从 7 条到 20 条不等。
 - **top-4**：每次只检索 4 条；编码器 all-MiniLM-L6-v2（384 维，L2 归一化），cosine 相似度，默认 argmax 模式。
 - **0 个标签**：system prompt 里没有任何 trait word——部署者选 cell、改 atom，模型只看到具体的行为规律。
 
@@ -80,14 +80,14 @@ Persona-CAPS 的理论锚点是 Mischel & Shoda (1995) 的认知–情感人格�
 2. 情境一侧：8 个 DIAMONDS（≥2 记为 active，1 记为 inactive）加 18 个 0/1 标志；行为一侧：Big Five 状态题（反向题先做 6 − x）。
 3. 在某个极性组里，对每个（情境 × 行为）组合算效应量 Cohen's d；要求该情境激活 / 未激活各至少 30 次。
 4. **签名对比**：同一个（维度, 情境, 行为）三元组，高组和低组的效应量要差得够远——这才是「特质签名」，而不是「所有人遇到这情境都这样」。
-5. **方向过滤 + 每格取前 20**：高极只留 d > 0、低极只留 d < 0；每个（维度 × 极性）格子按 |d| 保留前 20 条。
+5. **方向过滤 + 每格取前 20**：高极只留 d > 0、低极只留 d < 0；每个（维度 × 极性）格子按 \|d\| 保留前 20 条。
 6. 用 MiniMax-M2.7 把每条统计规则写成第一人称的 WHEN → THEN（带 affect），落成 10 个 JSONL 文件。
 
 两个阈值写出来是：
 
-$d=\frac{\bar{x}_{\mathrm{act}}-\bar{x}_{\mathrm{inact}}}{s_{\mathrm{pooled}}}$
+$d=\frac{\bar x_{\mathrm{act}}-\bar x_{\mathrm{inact}}}{s_{\mathrm{pooled}}}$
 
-$\left| d_{\mathrm{high}} - d_{\mathrm{low}} \right| \ge 0.3$
+$\left\lvert d_{\mathrm{high}} - d_{\mathrm{low}} \right\rvert \ge 0.3$
 
 ![自绘：166 条 atom 的漏斗与子库分布]({{ site.baseurl }}/img/in-post/persona-caps/fig-corpus-funnel.svg)
 *自绘：从 8,672 条 ESM 记录到 166 条 atom 的漏斗，以及 10 个子库的 atom 数。中间三个数（8,672 / 680 / 231）来自我们的复算记录；仓库里能直接核对的是 437（`patterns.all.jsonl`）、170（`patterns.selected.jsonl`）和 10 个子库合计的 166。*
@@ -208,7 +208,7 @@ def render(self, *, strip_affect: bool = False) -> str:
 
 单个维度 d 受控时，论文把这条管线写成一个对「提示上下文」的混合分布（式 1）：
 
-$P_\theta(y\mid q,C,\pi_d)=\sum_{p}\pi_{d,p}\cdot P_\theta\left(y\mid q,\sigma\left(\mathrm{TopK}_k(q,C_{d,p})\right)\right)$
+$P_\theta(y\mid q,C,\pi_d)=\sum_{p}\pi_{d,p}\cdot P_\theta\left(y\mid q,\sigma\left(\mathrm{topk}(q,C_{d,p})\right)\right)$
 
 把它展开成一次具体采样，就是下面这条链（π 由部署者设定，不是学出来的）：
 
@@ -216,7 +216,7 @@ $z_d\sim\mathrm{Cat}(\pi_d),\quad R\sim P_\tau(R\mid q,C_{z_d})\propto e^{\mathr
 
 其中 $\sigma(\cdot)$ 把检索到的 atom 渲染进 system prompt。默认 argmax 检索（τ→0 的极限，headline 实验都用它）；softmax 模式用于附录的检索消融：τ=1.0 时保留约 87% 的确定性 top-k 跨度，τ→∞ 退化成随机取 atom。五维联合模式则每个维度固定选一个格子，把五次检索拼在一起：
 
-$R=\bigcup_{d=1}^{5}\mathrm{TopK}_k\left(q,C_{z_d}\right)$
+$R=\bigcup_{d=1}^{5}\mathrm{topk}\left(q,C_{z_d}\right)$
 
 注意式 1 的每一项都是一个**具体的采样管线**（抽格子 → 检索 top-k → 拼 prompt → 以 T=0.7 采样回答），不是对黑盒 LLM 的似然建模。
 
@@ -349,7 +349,7 @@ def _select_active_cells(self) -> list[str]:
 
 ### RQ3：编辑，与两行 JSONL 的调试案例
 
-从**相反极性**的语料出发（最难起点），每次加 0 / 5 / 10 / 15 / 20 条目标 atom，重新做 Mini-IPIP：10/10 个条件朝预期方向移动，平均 |Δ| = 1.38 分（满分 5）。更严的 2× off-target 标准（目标维度的 |Δ| 至少是最大 off-target 的 2 倍）只有 4/10 达标：high-N 5.08×、low-E 12.36×、low-A 6.00×、low-O 8.00×——四个严格赢家都是 low 目标加 high-N。
+从**相反极性**的语料出发（最难起点），每次加 0 / 5 / 10 / 15 / 20 条目标 atom，重新做 Mini-IPIP：10/10 个条件朝预期方向移动，平均 \|Δ\| = 1.38 分（满分 5）。更严的 2× off-target 标准（目标维度的 |Δ| 至少是最大 off-target 的 2 倍）只有 4/10 达标：high-N 5.08×、low-E 12.36×、low-A 6.00×、low-O 8.00×——四个严格赢家都是 low 目标加 high-N。
 
 ![Figure 2：两行 JSONL 的调试案例]({{ site.baseurl }}/img/in-post/persona-caps/fig2-audit-case.png)
 *原论文 Figure 2：早期语料（Corpus v3.4，high-extraversion 104 条 atom）上，Mini-IPIP 分差是 −0.50（方向反了）。fired-atom 日志把问题定位到两条 atom——词表短语 "Others charge"（别人主导）被 MiniMax-M2.7 词化器读成 "others are charging at me"。改 2 行 JSONL、给词化提示加 2 个示例，同一模型的分差变成 +0.58（N=3）。*
@@ -390,8 +390,8 @@ def _select_active_cells(self) -> list[str]:
 
 ### RQ7：审计闭环——注入错误、定位、按 atom 修复
 
-- **污染协议**：从目标格子抽 K ∈ {5, 10, 15} 条 atom，用 GPT-4o（T=0，strict JSON，拒绝纯加 not 的改写）只把 behavior 改成相反极性；situation、affect、可见的 metadata（polarity、target_dimension）原样保留——表面上看不出被污染。过 sanity 的条件：污染前后目标维度的 Mini-IPIP 移动 |Δ| ≥ 1.0 分，且 4 道目标题里至少 2 道跨过中点。
-- **可编辑性是不对称的**：平均 |Δ| 是 high-E 2.53、low-O 2.89、high-N 0.92、low-A 0.83，而 low-C 只有 0.47——MiniMax 的尽责性先验太强，注入 15 条都污染不动。于是闭环在 E、A、N、O 四个格子上跑；论文反过来把「污染灵敏度」当作探测 RLHF 锁死维度的探针。
+- **污染协议**：从目标格子抽 K ∈ {5, 10, 15} 条 atom，用 GPT-4o（T=0，strict JSON，拒绝纯加 not 的改写）只把 behavior 改成相反极性；situation、affect、可见的 metadata（polarity、target_dimension）原样保留——表面上看不出被污染。过 sanity 的条件：污染前后目标维度的 Mini-IPIP 移动 \|Δ\| ≥ 1.0 分，且 4 道目标题里至少 2 道跨过中点。
+- **可编辑性是不对称的**：平均 \|Δ\| 是 high-E 2.53、low-O 2.89、high-N 0.92、low-A 0.83，而 low-C 只有 0.47——MiniMax 的尽责性先验太强，注入 15 条都污染不动。于是闭环在 E、A、N、O 四个格子上跑；论文反过来把「污染灵敏度」当作探测 RLHF 锁死维度的探针。
 - **五个工作流**：CAPS-A（事件驱动：拿每题回答与干净画像的分歧，去 fired-atom 日志里找 situation 最匹配的 atom，稀疏）、CAPS-B（定期全库扫描：GPT-4o 重新分类每条 atom 的（维度, 极性），和存储值不一致就标记）、P²-Oracle（上界：直接把 K 条真凶句子给它改）、P²-Blind（整段按人格目标重写）、P²-Detect（用和 CAPS-A 一样的分歧信号，再让 GPT-4o 挑可疑句）。
 - **P² 的 sanity 通过率**：high-E 6/6、low-A 2/2、high-N 1/3、low-O **0/9**——在 low-O 上改动整段几乎推不动人格，P² 指标只在通过 sanity 的同一批条件上报告。
 
@@ -407,7 +407,7 @@ def _select_active_cells(self) -> list[str]:
 - **定位器 B（CAPS-B）召回 1.00**：全库扫描四格一条不漏；精确率 0.68–1.00，low-O 上随 K 上升（0.45 / 0.71 / 0.88）。但一次改 10–15 条会带来 off-target 溢出，low-O 上 fix 只有 4/9，反而不如稀疏的 CAPS-A（6/9）。
 - **定位器 A（CAPS-A）高精、稀疏**：high-E 和 high-N 上精确率 1.00、只改 4–6 条（10–15 条里召回 0.33–0.40），high-E 上 4 条 atom 的编辑就修好了 5/6；但 low-A 上退化（P 0.42、R 0.15、fix 0/2），low-O 上 P 0.80。论文的结论是两种定位器是运维选择，不是质量排名。
 - **P² 的瓶颈不是定位，是改写**：low-A 上即使 P²-Oracle 拿到 ground truth，fix 也是 0/2——整段重写带不动 ESM 式的第一人称条件句；P²-Detect 定位很强（P / R 1.00）但每修一次都要重写整段约 320 词的描述。
-- **off-target**（4 个非目标维度的平均 |Δ|）：CAPS-A 0.31（含 low-O 的全体均值 0.32）、CAPS-B 0.36、P²-Oracle 0.34、P²-Detect 0.44、P²-Blind 0.43。CAPS-A 的编辑足迹约为 P²-Oracle 的 0.32×。
+- **off-target**（4 个非目标维度的平均 \|Δ\|）：CAPS-A 0.31（含 low-O 的全体均值 0.32）、CAPS-B 0.36、P²-Oracle 0.34、P²-Detect 0.44、P²-Blind 0.43。CAPS-A 的编辑足迹约为 P²-Oracle 的 0.32×。
 - **跨厂商**：把主体换成 GPT-4o，13/13 对通过 sanity 的种子上，CAPS-A 标记并恢复的 atom 逐种子字符数**完全一致**——编辑单元是表示的属性，不是模型的属性。不过 P²-sanity 在 low-O 上不复现（GPT-4o 上 3/3 通过）——是 subject-dependent 的。
 - 论文自己的措辞很克制：这是 **localize–intervene–verify**，不是根因分析，也不是自动修复——被标记的编辑是一个假设，fix-success 是它通过复测的比例。
 
