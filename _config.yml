@@ -60,7 +60,8 @@ kramdown:
 # ------------------------------ 评论设置 ------------------------------
 
 # Disqus 评论区：填上 shortname 才会启用，不填就完全不显示评论区
-# disqus_username:
+# 需在 disqus.com 注册同名站点（shortname = shengye-luzx，信任域名 shengye-luzx.github.io）
+disqus_username: shengye-luzx
 
 # 网易云跟帖（已停用，保留开关）
 netease_comment: false
