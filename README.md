@@ -102,7 +102,7 @@ git push
 | 侧边栏简介 | `sidebar-about-description` |
 | 头图默认图 | `header-img` |
 | 友链 | `friends`（已注释，取消注释后按格式添加） |
-| 统计 / 评论 | `ga_track_id` / `ba_track_id` / `disqus_username`（已开启 Disqus，shortname：`shengye-luzx`，需在 disqus.com 注册同名站点） |
+| 统计 / 评论 | `ga_track_id` / `ba_track_id` / `disqus_username`（默认关闭） |
 
 - 换头像：覆盖 `img/avatar.png`（侧边栏、OG 分享图）和 `img/favicon.png`（浏览器标签图标）
 - 关于页正文：改 `_includes/about/zh.md` 和 `_includes/about/en.md`
