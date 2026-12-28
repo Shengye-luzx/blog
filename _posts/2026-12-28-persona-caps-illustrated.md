@@ -349,7 +349,7 @@ def _select_active_cells(self) -> list[str]:
 
 ### RQ3：编辑，与两行 JSONL 的调试案例
 
-从**相反极性**的语料出发（最难起点），每次加 0 / 5 / 10 / 15 / 20 条目标 atom，重新做 Mini-IPIP：10/10 个条件朝预期方向移动，平均 \|Δ\| = 1.38 分（满分 5）。更严的 2× off-target 标准（目标维度的 |Δ| 至少是最大 off-target 的 2 倍）只有 4/10 达标：high-N 5.08×、low-E 12.36×、low-A 6.00×、low-O 8.00×——四个严格赢家都是 low 目标加 high-N。
+从**相反极性**的语料出发（最难起点），每次加 0 / 5 / 10 / 15 / 20 条目标 atom，重新做 Mini-IPIP：10/10 个条件朝预期方向移动，平均 \|Δ\| = 1.38 分（满分 5）。更严的 2× off-target 标准（目标维度的 \|Δ\| 至少是最大 off-target 的 2 倍）只有 4/10 达标：high-N 5.08×、low-E 12.36×、low-A 6.00×、low-O 8.00×——四个严格赢家都是 low 目标加 high-N。
 
 ![Figure 2：两行 JSONL 的调试案例]({{ site.baseurl }}/img/in-post/persona-caps/fig2-audit-case.png)
 *原论文 Figure 2：早期语料（Corpus v3.4，high-extraversion 104 条 atom）上，Mini-IPIP 分差是 −0.50（方向反了）。fired-atom 日志把问题定位到两条 atom——词表短语 "Others charge"（别人主导）被 MiniMax-M2.7 词化器读成 "others are charging at me"。改 2 行 JSONL、给词化提示加 2 个示例，同一模型的分差变成 +0.58（N=3）。*
