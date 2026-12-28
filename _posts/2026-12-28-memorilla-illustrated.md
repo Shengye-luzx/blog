@@ -12,9 +12,10 @@ tags: ["论文笔记", "LLM", "记忆系统"]
 
 > **关于本文**
 >
-> 这是一篇读 Memorilla 论文时的图解笔记。原论文里合适的图直接保留（标注 Figure 编号）；论文没有画、但理解时容易卡住的地方，用自绘示意图补上（标注「自绘」）。公式编号与论文一致。
+> 这是一篇读 Memorilla 论文时的图解笔记。原论文里合适的图直接保留（标注 Figure 编号）；论文没有画、但理解时容易卡住的地方，用自绘示意图补上（标注「自绘」）。公式编号与论文一致；关键步骤附上[官方代码](https://github.com/snap-stanford/memorilla)的删节片段（标注「精简」）。
 >
 > - 论文：[MEMORILLA: Latent Semantic Memory for LLMs](https://arxiv.org/abs/2610.21375)（arXiv:2610.21375，2026-10）
+> - 代码：[snap-stanford/memorilla](https://github.com/snap-stanford/memorilla)
 > - 项目主页：[memory.stanford.edu](https://memory.stanford.edu/)；权重：[memorilla/Memorilla-Qwen3-8B](https://huggingface.co/memorilla/Memorilla-Qwen3-8B)
 
 ## 1. 先看全貌
@@ -57,15 +58,30 @@ Memorilla 把「记忆」拆成了两半：
 
 先看输入。N 个文档 chunk 离线编码成一个矩阵：
 
-$$
-Z_D=\left[f_{\mathrm{enc}}^{d}(d_1),\ldots,f_{\mathrm{enc}}^{d}(d_N)\right]\in\mathbb{R}^{N\times h_e}
-$$
+$Z_D=\left[f_{\mathrm{enc}}^{d}(d_1),\ldots,f_{\mathrm{enc}}^{d}(d_N)\right]\in\mathbb{R}^{N\times h_e}$
 
-其中 $h_e=2560$。问题 $q$ 由同一个冻结编码器即时编码为 $z_q\in\mathbb{R}^{h_e}$，不写进库。要学的只有一个映射：
+其中 $h_e=2560$。$f_{\mathrm{enc}}$ 就是冻结的 Qwen3-Embedding-4B，在代码里是一次 vLLM 的 `embed` 调用：每个 chunk 单独过一遍编码器，取池化后的**一个**向量，不加 instruction 前缀，存成 float16。
 
-$$
-f_{\mathrm{mem}}:(Z_D,\,z_q)\longmapsto M,\qquad M\in\mathbb{R}^{K\times h_L}
-$$
+```python
+# memorilla/embeddings.py（精简）
+def load_encoder(encoder="Qwen/Qwen3-Embedding-4B", ...):
+    return LLM(model=local_model_path(encoder, ...), task="embed",
+               dtype="bfloat16", ...)
+
+def embed_texts(engine, texts, chunk_size=200_000):
+    """pooled vectors, no instruction prefix"""
+    for start in range(0, len(texts), chunk_size):
+        outputs = engine.embed(texts[start : start + chunk_size])   # 一批 chunk 一起前向
+        for offset, output in enumerate(outputs):
+            embeddings[start + offset] = output.outputs.embedding   # 每个 chunk → 1 个向量
+    return embeddings                                    # float16, [len(texts), 2560]
+```
+
+chunk 是数据集里预先切好的单元（论文 Table 2：PMv2 是一个对话 session，均值 280 token；FactKG 是一条三元组，13 token；TriviaQA 的证据段落按句子切到 128 token 以内）。写入是一次性的：`build_embeddings` 对每个 collection 只编码一遍，按分片存成 safetensors；之后训练和评测只读向量（`EmbeddingStore.documents(collection_id)` 返回 `[N, 2560]`），不再碰原文。
+
+问题 $q$ 由同一个冻结编码器编码为 $z_q\in\mathbb{R}^{h_e}$，不进文档库（训练时为了省算力也预先算好，存在 `questions.safetensors`；推理时即时编码）。要学的只有一个映射：
+
+$f_{\mathrm{mem}}:(Z_D, z_q)\longmapsto M,\qquad M\in\mathbb{R}^{K\times h_L}$
 
 $K=16$，$h_L=4096$ 是 Qwen3-8B 的输入嵌入维度。整个模块在 8B 配置下约 1.94 亿参数，其余部分全部冻结。
 
@@ -80,9 +96,7 @@ $Q_0\in\mathbb{R}^{K\times h_e}$ 是 16 个可学习向量，Xavier uniform 初�
 
 ### ② 问题条件化
 
-$$
-Q_c=\mathrm{LayerNorm}\!\left(Q_0+\mathrm{CrossAttn}(Q=Q_0,\,K=z_q,\,V=z_q)\right)
-$$
+$Q_c=\mathrm{LayerNorm}\left(Q_0+\mathrm{CrossAttn}(Q=Q_0, K=z_q, V=z_q)\right)$
 
 问题只有一个向量 $z_q$，所以 16 个 slot 拿到的是**同一个增量**：这是「问的是什么」这个公共信号。残差把各自不同的 $Q_0$ 加回来，$Q_c$ 仍保留 16 个 slot 之间的区别。
 
@@ -90,12 +104,8 @@ $$
 
 以 $Q_c$ 为 query，以全部 N 个文档向量 $\bar Z_D=\mathrm{LayerNorm}(Z_D)$ 为 key / value，做 $L_{\mathrm{ref}}=2$ 层 Perceiver 式 cross-attention（8 头，FFN 用 GELU）。记 $R_0=Q_c$：
 
-$$
-\begin{aligned}
-\widetilde R_\ell &= R_{\ell-1}+\mathrm{CrossAttn}\!\left(\mathrm{LayerNorm}(R_{\ell-1}),\,\bar Z_D,\,\bar Z_D\right)\\
-R_\ell &= \widetilde R_\ell+\mathrm{FFN}\!\left(\mathrm{LayerNorm}(\widetilde R_\ell)\right)
-\end{aligned}
-$$
+$\widetilde R_\ell = R_{\ell-1}+\mathrm{CrossAttn}\left(\mathrm{LayerNorm}(R_{\ell-1}), \bar Z_D, \bar Z_D\right)$<br>
+$R_\ell = \widetilde R_\ell+\mathrm{FFN}\left(\mathrm{LayerNorm}(\widetilde R_\ell)\right)$
 
 每个 slot 都对整个集合做一次 softmax 加权读取，所以可以组合多条文档——比如 slot A 主要看第 1 篇，slot B 融合第 3 和第 7 篇。
 
@@ -103,9 +113,7 @@ $$
 
 ### ④ 投影
 
-$$
-M=\mathrm{LayerNorm}\!\left(R_{L_{\mathrm{ref}}}\right)W_{\mathrm{proj}},\qquad W_{\mathrm{proj}}\in\mathbb{R}^{h_e\times h_L}
-$$
+$M=\mathrm{LayerNorm}\left(R_{L_{\mathrm{ref}}}\right)W_{\mathrm{proj}},\qquad W_{\mathrm{proj}}\in\mathbb{R}^{h_e\times h_L}$
 
 线性投影既做维度适配（2560 → 4096），也在答案监督下学习「什么样的连续表示能被冻结 decoder 用上」。为余弦检索优化的 embedding 空间，并不等于 LLM 能直接读的输入嵌入空间。
 
@@ -117,24 +125,132 @@ $$
 | $Q_0$：learned slots | encoder 空间 $\mathbb{R}^{h_e}$ | 作为模型参数 | 所有库共享的「读取模板」，本身不含用户事实 |
 | $M$：记忆 token | decoder 空间 $\mathbb{R}^{h_L}$ | 每个问题现算 | 把当前有用的信息注入冻结 LLM |
 
+### 四步在代码里
+
+`MemoryModule` 就是上面四步的直译（`memorilla/memory.py`，删去了初始化与选项分支的细节）：
+
+```python
+class MemoryModule(nn.Module):
+    def __init__(self, embedding_dim=2560, output_dim=4096, num_memories=16, ...):
+        self.memory_queries = nn.Parameter(torch.randn(1, num_memories, embedding_dim))
+        nn.init.xavier_uniform_(self.memory_queries)
+        ...
+        self.query_cond_attn = nn.MultiheadAttention(embedding_dim, 8, batch_first=True)
+        self.query_cond_norm = nn.LayerNorm(embedding_dim)
+        self.doc_norm = nn.LayerNorm(embedding_dim)
+        self.cross_attn_layers = nn.ModuleList(
+            [nn.MultiheadAttention(embedding_dim, 8, batch_first=True) for _ in range(2)])
+        # FFN：2560 → 10240 → 2560（GELU），每层 cross-attn 配一个
+        self.ffn_layers = nn.ModuleList(
+            [nn.Sequential(nn.Linear(2560, 10240), nn.GELU(), ...,
+                           nn.Linear(10240, 2560)) for _ in range(2)])
+        self.layer_norm = nn.LayerNorm(embedding_dim)
+        self.memory_projection = nn.Linear(embedding_dim, output_dim)    # 2560 → 4096
+
+    def forward(self, doc_embeds, doc_padding_mask, question_embeds):
+        # doc_embeds [B, N, 2560]；question_embeds [B, 2560]；mask 里 True = padding
+        question = question_embeds.unsqueeze(1)                          # [B, 1, 2560]
+        slots = self.memory_queries.expand(doc_embeds.size(0), -1, -1)   # [B, 16, 2560] ①
+
+        # ② 问题条件化：Q=slot, K=V=问题
+        conditioned, _ = self.query_cond_attn(slots, question, question)
+        slots = self.query_cond_norm(slots + conditioned)                # Q_c
+
+        docs = self.doc_norm(doc_embeds)                                 # Z̄_D
+        for cross_attn_norm, cross_attn, ffn_norm, ffn in zip(          # ③ × 2 层
+            self.cross_attn_norms, self.cross_attn_layers,
+            self.ffn_norms, self.ffn_layers,
+        ):
+            attended, _ = cross_attn(cross_attn_norm(slots), docs, docs,
+                                     key_padding_mask=doc_padding_mask)
+            slots = slots + self.attn_dropout(attended)                  # 残差
+            slots = slots + ffn(ffn_norm(slots))                         # 残差
+
+        return self.memory_projection(self.layer_norm(slots))            # [B, 16, 4096] ④
+```
+
+两个容易忽略的细节：`nn.MultiheadAttention` 的前三个参数是 query、key、value，所以 `query_cond_attn(slots, question, question)` 是 slot 读问题，而不是问题读 slot；`key_padding_mask` 里 True 表示屏蔽，同一个 batch 里不同问题的库大小不同，补齐的文档不会分到注意力。另外，残差是手写的 `slots = slots + ...`，所以 LayerNorm 作用在子层输入上（pre-norm），和公式里 $\mathrm{CrossAttn}(\mathrm{LayerNorm}(R), \dots)$ 的写法一一对应。
+
 ## 4. 注入与训练：损失只算在答案 token 上
 
 ![自绘：记忆 token 的注入位置与训练损失]({{ site.baseurl }}/img/in-post/memorilla/fig-inject-loss.svg)
 *自绘：16 个记忆向量放在问题 token 前面，一起进入冻结 decoder；损失只在答案 token 上计算，梯度穿过冻结 decoder 回到记忆模块。*
 
-$$
-X_{\mathrm{LLM}}=[m_1,\ldots,m_K;\,P_q]
-$$
+$X_{\mathrm{LLM}}=[m_1,\ldots,m_K; P_q]$
 
 $P_q$ 是问题文本经 LLM 输入嵌入层得到的 token 嵌入。LLM 的层结构与注意力都不改，RoPE 照常作用于整个序列。训练目标是标准的交叉熵，但**只在答案 token 上计算**：
 
-$$
-\mathcal{L}=-\sum_{i=1}^{L}\log P\!\left(y_i\mid y_{\lt i},X_{\mathrm{LLM}};\theta_{\mathrm{mem}}\right)
-$$
+$\displaystyle\mathcal{L}=-\sum_{i=1}^{L}\log P\left(y_i\mid y_{\lt i},X_{\mathrm{LLM}};\theta_{\mathrm{mem}}\right)$
 
 decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddings 上；可训练的只有记忆模块和投影层（$\theta_{\mathrm{mem}}$）。
 
 注意这个损失「不监督什么」：没有信号告诉 slot 该看哪条 chunk，也不要求 slot 还原某段原文。**只要读出的向量能提高答案的条件概率，就被奖励。** 所以 slot 学到的可能是对任务有用的分布式表示，而不是可逐字还原的原文。
+
+### 注入：16 个占位符，换成 16 个向量
+
+记忆向量没有 token id，也不经过 decoder 的嵌入层——它们直接替换输入嵌入。数据一侧，system prompt 末尾拼上 16 个占位符 `<|memory|>`；模型一侧，`inject_memory` 找到这些位置，把嵌入换成记忆模块的输出：
+
+```python
+# memorilla/data.py & memorilla/utils.py（精简）
+MEMORY_TOKEN = "<|memory|>"
+
+def memory_placeholder(num_memories):
+    # 返回 "\nMemory" + "<|memory|>" × num_memories + "Memory"
+    return f"\nMemory{MEMORY_TOKEN * num_memories}Memory"
+
+messages = [
+    {"role": "system", "content": system_prompt + memory_placeholder(16)},
+    {"role": "user", "content": question},
+    {"role": "assistant", "content": answer},   # 训练时追加
+]
+```
+
+```python
+# memorilla/llm.py（精简）
+def inject_memory(inputs_embeds, memory_tokens, input_ids, memory_token_id):
+    hidden_size = inputs_embeds.size(-1)
+    flat_embeds = inputs_embeds.reshape(-1, hidden_size)
+    flat_memory = memory_tokens.reshape(-1, hidden_size).to(dtype=inputs_embeds.dtype)
+    positions = (input_ids.reshape(-1) == memory_token_id).nonzero(
+        as_tuple=False).squeeze(1)
+    delta = flat_memory - flat_embeds.index_select(0, positions)
+    flat_embeds = flat_embeds.scatter_add(
+        0, positions.unsqueeze(1).expand(-1, hidden_size), delta)
+    return flat_embeds.view_as(inputs_embeds)
+
+class MemoryLLM(nn.Module):
+    def forward(self, input_ids, attention_mask, doc_embeds, doc_padding_mask,
+                question_embeds, labels=None):
+        memory_tokens = self.memory(                       # [B, 16, 4096]
+            doc_embeds, doc_padding_mask, question_embeds)
+        inputs_embeds = self.text_model.get_input_embeddings()(input_ids)
+        inputs_embeds = inject_memory(inputs_embeds, memory_tokens,
+                                      input_ids, self.memory_token_id)
+        return self.text_model(inputs_embeds=inputs_embeds,
+                               attention_mask=attention_mask, labels=labels)
+```
+
+`inject_memory` 的做法很直接：`input_ids` 里等于 `<|memory|>` 的位置就是 16 个要替换的槽；把原嵌入和记忆向量的差（`delta`）用 `scatter_add` 写回去，整批一次算完。展平后每个样本正好有 16 个占位符，按行优先的顺序与 `memory_tokens` 的行一一对应。占位符在 system prompt 末尾、位于问题之前，这也对应了公式里 $[m_1,\ldots,m_K; P_q]$ 的顺序（两者之间只隔着 chat 模板的几个文本 token）。
+
+### 只训练记忆模块，只在答案上算损失
+
+```python
+# train.py（精简）
+self.memory.to(dtype=torch.bfloat16).train()
+self.llm.text_model.requires_grad_(False).eval()         # decoder 冻结，只训练记忆模块
+...
+optimizer = AdamW([p for p in self.parameters() if p.requires_grad],
+                  lr=..., weight_decay=0.01)
+
+# memorilla/data.py（精简）：labels 把 prompt 和 padding 设成 -100，只留答案 token
+def _labels(input_ids, attention_mask, prompt_lengths):
+    labels = torch.full_like(input_ids, -100)            # IGNORE_INDEX
+    for i, prompt_length in enumerate(prompt_lengths):
+        start = int((attention_mask[i] == 0).sum()) + prompt_length
+        labels[i, start:] = input_ids[i, start:]         # 只有答案 token 被监督
+    labels[attention_mask == 0] = -100
+    return labels
+```
 
 训练分三个阶段，权重逐级继承：
 
@@ -144,7 +260,60 @@ decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddi
 
 这套设计里有三个时间尺度：**训练**只更新记忆模块（4×H100 80GB，seed 23）；**写入**新文档只需跑一遍冻结编码器、把向量追加进库；**推理**时编码问题 → 读一遍全库 → 16 个 token → 冻结 LLM 回答。
 
-## 5. 效果：主结果
+## 5. 代码主线：写入一次，读取多次
+
+把前面的片段按调用顺序串起来，就是 `MemoryVLLM` 的三段（`memorilla/vllm.py`，精简）：
+
+```python
+class MemoryVLLM:
+    def write(self, documents):                            # 写入：每个文档库一次
+        embeddings = torch.from_numpy(embed_texts(self.encoder, documents))[None]
+        return self.store(embeddings, ...)                 # [1, N, 2560]；可开 K/V 缓存
+
+    def answer(self, question, documents, ...):            # 读取：每个问题一次
+        if isinstance(documents, Collection):              # documents 是 write() 的返回值
+            collection = documents
+            question_embeds = torch.from_numpy(embed_texts(self.encoder, [question]))
+        else:                                              # 否则文档和问题拼成一次编码调用
+            embeddings = torch.from_numpy(
+                embed_texts(self.encoder, [*documents, question]))
+            collection = self.store(embeddings[None, :-1],
+                                    torch.zeros(1, len(documents), dtype=torch.bool))
+            question_embeds = embeddings[-1:]
+        messages = build_messages(question, system_prompt,
+                                  num_memories=self.memory.num_memories)
+        prompt = apply_chat_template(self.tokenizer, messages, add_generation_prompt=True)
+        inputs = self.tokenizer(prompt, return_tensors="pt")     # system 带 16 个 <|memory|>
+        memory_tokens = self.memory_tokens(collection, question_embeds)  # [1, 16, 4096]
+        (answer,) = self.decode(inputs["input_ids"], inputs["attention_mask"],
+                                memory_tokens, max_new_tokens)
+        return answer.strip()
+
+    def decode(self, input_ids, attention_mask, memory_tokens, ...):
+        inputs_embeds = inject_memory(self.embed_tokens(input_ids), memory_tokens,
+                                      input_ids, self.memory_token_id)
+        requests = [{"prompt_embeds": row[mask]}
+                    for row, mask in zip(inputs_embeds, attention_mask)]
+        outputs = self.engine.generate(
+            requests, SamplingParams(max_tokens=max_new_tokens, temperature=0.0))
+        return [output.outputs[0].text for output in outputs]
+```
+
+- **decoder 一个字都没改。** vLLM 引擎开着 `enable_prompt_embeds=True`：请求里传的不是 token id，而是把 16 个占位符替换成记忆向量、再去掉左侧 padding 后的 `prompt_embeds`。冻结的 Qwen3-8B 照常做 next-token prediction。
+- **`write` / `answer` 的分界就是「一次写入，多次读取」。** 同一个库再来一个问题时，把 `write()` 返回的 `Collection` 传给 `answer()`，文档侧不再重算；`memory_tokens()` 内部有缓存就走 `read_cache`，没有才走 `forward`。
+- **`memory_cache` 还把「读取」再拆了一半。** slot 读文档的 cross-attention 里，文档侧的 K、V 只跟文档有关、与问题无关：`write_cache` 每个库只算一次（每 65,536 篇一块投影），之后每个问题只剩 16 个 slot 的 query 侧（`_attend_cached`：query × K、softmax、× V，两次矩阵乘）。代码注释写明 `read_cache` 与 `forward` 的结果在浮点舍入误差内一致。
+
+```python
+# memorilla/memory.py（精简）：project_documents —— write_cache 的内核
+docs = self.doc_norm(doc_embeds[:, start : start + chunk_size])    # 只依赖文档，不问问题
+for attn in self.cross_attn_layers:                                # 2 层的 K、V 各存一份
+    keys = F.linear(docs, attn.in_proj_weight[dim : 2 * dim], ...)
+    values = F.linear(docs, attn.in_proj_weight[2 * dim :], ...)
+```
+
+能不能缓存也写在代码里（`supports_cache`）：只有「slot 是学出来的、没有文档 self-attention」的模块才支持——正好是论文发布的默认配置。这也是后面「单张 H100、512 篇文档时 739 ms vs 19,932 ms，单篇时两者几乎一样」那条观察的实现基础：文档侧的活，在写入时就已经干完了。
+
+## 6. 效果：主结果
 
 ![Figure 1：平均分与文档 token 数的 Pareto 图]({{ site.baseurl }}/img/in-post/memorilla/fig1-pareto.png)
 *原论文 Figure 1：八个 benchmark 主指标的平均分 vs 送进 decoder 的文档 token 数（八个任务的几何平均）。Memorilla 在 Pareto 前沿上平均分最高：16 个 token，比 Full Context 少 394 倍。*
@@ -168,7 +337,7 @@ decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddi
 - **个性化任务差距最大。** PMv2 上 44.60，比第二名 xRAG 高 13.7 分，其余文本方法基本停在 closed-book（25.64）附近。
 - **不是每个任务都赢。** NarrativeQA（19.31 vs MemoRAG 20.51）、PV4（66.65 vs MemoRAG 67.88）、PubMedQA（59.00 vs 69.00）落后；这些领先的 baseline 用了 Memorilla 18–690 倍的文档 token（PubMedQA 上 LLMLingua-2 用 290 个，PV4 上 MemoRAG 用 11,046 个）。PV4 的 hard 子集（629 题）上 Memorilla 41.97，低于 Mem0（44.20）和 MemoRAG（45.95），与 RAG-50 持平。
 
-## 6. 它到底学到了什么：三个切片
+## 7. 它到底学到了什么：三个切片
 
 ![Figure 4：NarrativeQA 问题类型与 FactKG 实体数、事实链长度的细分]({{ site.baseurl }}/img/in-post/memorilla/fig4-breakdown.png)
 *原论文 Figure 4：同一个模型，拆开看。(a) NarrativeQA 按问题类型相对 RAG-50 的差值；(b) FactKG 按实体个数；(c) FactKG 按需要组合的事实条数。*
@@ -188,7 +357,7 @@ decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddi
 
 - **两者都答错的题**也提供了线索。PV4 上多数错题需要把分散在历史各处的事实连起来——错在「组合」，而不是「找不到」。FactKG 上两种方法都偏向判 False：在都答错的题里 89.5% 是真命题，在都答对的题里这个比例只有 28.7%——更像决策阈值没校准，而不是缺证据。
 
-## 7. 消融：提升来自哪里
+## 8. 消融：提升来自哪里
 
 作者在 4B decoder 上把记忆模块拆开逐项对照（全部从头训练，数值不能和主表直接比）：
 
@@ -202,7 +371,7 @@ decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddi
 - **容量不是瓶颈。** 从头训练时 K 从 16 加到 128，八项里四项的变化不到 1 分，PMv2（45.10 → 40.84）和 PV4（64.17 → 62.14）反而下降。反过来，用 K=16 训好的模型，推理时只保留前几个 slot：PMv2 在 K=4 时几乎退回 closed-book 水平（26.58 vs 25.64），K=16 升到 44.60——个性化任务从最后几个 slot 获益最多。
 - **对照 LoRA。** 在 4B decoder 上训一个 rank-130 的 LoRA（268.4M 参数，不给文档）：TriviaQA 45.20 vs Memorilla 57.00，FactKG 74.39 vs 84.33，PMv2 41.48 vs 44.60，差距最大的两项最依赖「有东西可读」。不过两边 decoder 大小不同、是否给文档也不同，不是严格的等条件对比。
 
-## 8. 另一种用法：TextWorld 里的持续学习
+## 9. 另一种用法：TextWorld 里的持续学习
 
 前面是「16 个 token 替代原文」；在 TextWorld 里反过来——完整的历史文本仍然留在 prompt 里，8 个记忆 token 只是**补充**，训练信号从答案似然换成环境奖励（GRPO，仍然只更新记忆模块）。
 
@@ -215,7 +384,7 @@ decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddi
 - 行为变化比分数更有意思：ICL 有 71% 的 rollout 耗尽 4,096 token 预算，Memorilla 是 58%；轨迹上它更少在已探索的房间之间绕圈，更常完成「先解锁、再打开」这类有先后要求的动作。
 - 准确理解「持续学习」：一条轨迹内不断追加外部向量，靠跨轨迹的 GRPO 学到更好的读取策略；不是部署时用新奖励在线更新参数。
 
-## 9. 局限，与读论文时容易忽略的细节
+## 10. 局限，与读论文时容易忽略的细节
 
 **作者承认的局限：**
 
@@ -231,7 +400,7 @@ decoder 参数冻结，但梯度仍能穿过它，落在输入的 memory embeddi
 - 评测口径：PV4 / PMv2 是自由生成后按 embedding 相似度看离哪个候选最近（PV4 五个候选；PMv2 实际只有四个非空候选，随机 25%）；FactKG 用余弦相似度对 `["True", "False"]`；PubMedQA 只看首词极性。训练时只最大化参考答案的似然，不判对错。
 - 同一配置的两次 run 能差约 1 分：Fig. 9 的 PMv2 是 45.10，Table 13 的 Memorilla 是 44.04（同为 4B、K=16、从头训练）。看消融时别把 0.x 分当结论。
 
-## 10. 小结
+## 11. 小结
 
 Memorilla 的想法可以压成三句话：
 
@@ -253,6 +422,7 @@ Memorilla 的想法可以压成三句话：
 **参考**
 
 - Fallahpour et al. *MEMORILLA: Latent Semantic Memory for LLMs*. arXiv:2610.21375, 2026. <https://arxiv.org/abs/2610.21375>
+- 代码：<https://github.com/snap-stanford/memorilla>
 - 项目主页：<https://memory.stanford.edu/>
 - 模型权重：<https://huggingface.co/memorilla/Memorilla-Qwen3-8B>
 - 数据集：<https://huggingface.co/datasets/memorilla/Memorilla-Data>、<https://huggingface.co/datasets/memorilla/PersonalizationV4>
