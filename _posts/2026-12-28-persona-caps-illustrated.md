@@ -604,7 +604,7 @@ Persona-CAPS 的想法可以压成三句话：
 | 语料 | 166 条 atom，10 个（维度 × 极性）子库，mean \|d\| = 0.51 |
 | 源数据 | openESM 0060_beck：199 名大学生 × ≈14 天 × 4 次/天 |
 | 检索 | all-MiniLM-L6-v2（384 维，L2 归一化），只编码 situation；cosine top-4，argmax 默认，softmax τ=1.0 备选 |
-| Prompt | 固定模板，无特质标签；每条原子渲染为 `WHEN … → … (felt: …)`，`(goal: …)` 可选 |
+| Prompt | 固定模板，无特质标签；每条 atom 渲染为 `WHEN … → … (felt: …)`，`(goal: …)` 可选 |
 | 主体模型 | MiniMax-M2.7-highspeed、GPT-4o、Gemini-2.5-Flash、Qwen3.5-9B、Llama-3-8B（Q4）、DeepSeek-R1-Distill-Qwen-14B |
 | 评测 | Mini-IPIP 20 题；PersonalityBench 459 题；CulturalPersonas 600 情境；EMOTIONS S2；P4G |
 | 采样 | 回答 T=0.7；Mini-IPIP N=5（RQ1）/ N=3（其余）；seed 20260425 |
