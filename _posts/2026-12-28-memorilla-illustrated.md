@@ -71,10 +71,12 @@ def load_encoder(encoder="Qwen/Qwen3-Embedding-4B", ...):
 def embed_texts(engine, texts, chunk_size=200_000):
     """pooled vectors, no instruction prefix"""
     for start in range(0, len(texts), chunk_size):
-        outputs = engine.embed(texts[start : start + chunk_size])   # 一批 chunk 一起前向
+        # 一批 chunk 一起前向
+        outputs = engine.embed(texts[start : start + chunk_size])
         for offset, output in enumerate(outputs):
-            embeddings[start + offset] = output.outputs.embedding   # 每个 chunk → 1 个向量
-    return embeddings                                    # float16, [len(texts), 2560]
+            # 每个 chunk 只留 1 个池化向量
+            embeddings[start + offset] = output.outputs.embedding
+    return embeddings            # float16, [len(texts), 2560]
 ```
 
 chunk 是数据集里预先切好的单元（论文 Table 2：PMv2 是一个对话 session，均值 280 token；FactKG 是一条三元组，13 token；TriviaQA 的证据段落按句子切到 128 token 以内）。写入是一次性的：`build_embeddings` 对每个 collection 只编码一遍，按分片存成 safetensors；之后训练和评测只读向量（`EmbeddingStore.documents(collection_id)` 返回 `[N, 2560]`），不再碰原文。
@@ -130,43 +132,51 @@ $M=\mathrm{LayerNorm}\left(R_{L_{\mathrm{ref}}}\right)W_{\mathrm{proj}},\qquad W
 `MemoryModule` 就是上面四步的直译（`memorilla/memory.py`，删去了初始化与选项分支的细节）：
 
 ```python
+# memorilla/memory.py（精简，①–④ 对应上面的四步）
 class MemoryModule(nn.Module):
-    def __init__(self, embedding_dim=2560, output_dim=4096, num_memories=16, ...):
-        self.memory_queries = nn.Parameter(torch.randn(1, num_memories, embedding_dim))
+    def __init__(self, embedding_dim=2560, output_dim=4096,
+                 num_memories=16, ...):
+        self.memory_queries = nn.Parameter(
+            torch.randn(1, num_memories, embedding_dim))       # ① Q₀
         nn.init.xavier_uniform_(self.memory_queries)
         ...
-        self.query_cond_attn = nn.MultiheadAttention(embedding_dim, 8, batch_first=True)
+        # 以下 MultiheadAttention 均为 (embedding_dim, 8, batch_first=True)
+        self.query_cond_attn = nn.MultiheadAttention(...)      # ②
         self.query_cond_norm = nn.LayerNorm(embedding_dim)
         self.doc_norm = nn.LayerNorm(embedding_dim)
         self.cross_attn_layers = nn.ModuleList(
-            [nn.MultiheadAttention(embedding_dim, 8, batch_first=True) for _ in range(2)])
-        # FFN：2560 → 10240 → 2560（GELU），每层 cross-attn 配一个
-        self.ffn_layers = nn.ModuleList(
-            [nn.Sequential(nn.Linear(2560, 10240), nn.GELU(), ...,
-                           nn.Linear(10240, 2560)) for _ in range(2)])
+            [nn.MultiheadAttention(...) for _ in range(2)])    # ③
+        # FFN：2560 → 10240 → 2560（GELU），配一个 LayerNorm
+        self.ffn_layers = nn.ModuleList([nn.Sequential(
+            nn.Linear(2560, 10240), nn.GELU(), ...,
+            nn.Linear(10240, 2560)) for _ in range(2)])
         self.layer_norm = nn.LayerNorm(embedding_dim)
-        self.memory_projection = nn.Linear(embedding_dim, output_dim)    # 2560 → 4096
+        self.memory_projection = nn.Linear(embedding_dim, output_dim)
 
     def forward(self, doc_embeds, doc_padding_mask, question_embeds):
-        # doc_embeds [B, N, 2560]；question_embeds [B, 2560]；mask 里 True = padding
-        question = question_embeds.unsqueeze(1)                          # [B, 1, 2560]
-        slots = self.memory_queries.expand(doc_embeds.size(0), -1, -1)   # [B, 16, 2560] ①
+        # doc_embeds [B, N, 2560]；question_embeds [B, 2560]
+        # doc_padding_mask 里 True 表示该位置是 padding
+        question = question_embeds.unsqueeze(1)            # [B, 1, 2560]
+        slots = self.memory_queries.expand(
+            doc_embeds.size(0), -1, -1)                    # [B, 16, 2560]
 
         # ② 问题条件化：Q=slot, K=V=问题
         conditioned, _ = self.query_cond_attn(slots, question, question)
-        slots = self.query_cond_norm(slots + conditioned)                # Q_c
+        slots = self.query_cond_norm(slots + conditioned)  # Q_c
 
-        docs = self.doc_norm(doc_embeds)                                 # Z̄_D
-        for cross_attn_norm, cross_attn, ffn_norm, ffn in zip(          # ③ × 2 层
+        docs = self.doc_norm(doc_embeds)                   # Z̄_D
+        # ③ 2 层 cross-attention + FFN（pre-norm 残差）
+        for cross_attn_norm, cross_attn, ffn_norm, ffn in zip(
             self.cross_attn_norms, self.cross_attn_layers,
             self.ffn_norms, self.ffn_layers,
         ):
-            attended, _ = cross_attn(cross_attn_norm(slots), docs, docs,
-                                     key_padding_mask=doc_padding_mask)
-            slots = slots + self.attn_dropout(attended)                  # 残差
-            slots = slots + ffn(ffn_norm(slots))                         # 残差
+            attended, _ = cross_attn(cross_attn_norm(slots), docs,
+                                     docs, key_padding_mask=doc_padding_mask)
+            slots = slots + self.attn_dropout(attended)    # 残差
+            slots = slots + ffn(ffn_norm(slots))           # 残差
 
-        return self.memory_projection(self.layer_norm(slots))            # [B, 16, 4096] ④
+        # ④ LayerNorm + 线性投影 → [B, 16, 4096]
+        return self.memory_projection(self.layer_norm(slots))
 ```
 
 两个容易忽略的细节：`nn.MultiheadAttention` 的前三个参数是 query、key、value，所以 `query_cond_attn(slots, question, question)` 是 slot 读问题，而不是问题读 slot；`key_padding_mask` 里 True 表示屏蔽，同一个 batch 里不同问题的库大小不同，补齐的文档不会分到注意力。另外，残差是手写的 `slots = slots + ...`，所以 LayerNorm 作用在子层输入上（pre-norm），和公式里 $\mathrm{CrossAttn}(\mathrm{LayerNorm}(R), \dots)$ 的写法一一对应。
@@ -210,7 +220,8 @@ messages = [
 def inject_memory(inputs_embeds, memory_tokens, input_ids, memory_token_id):
     hidden_size = inputs_embeds.size(-1)
     flat_embeds = inputs_embeds.reshape(-1, hidden_size)
-    flat_memory = memory_tokens.reshape(-1, hidden_size).to(dtype=inputs_embeds.dtype)
+    flat_memory = memory_tokens.reshape(-1, hidden_size)
+    flat_memory = flat_memory.to(inputs_embeds.dtype)
     positions = (input_ids.reshape(-1) == memory_token_id).nonzero(
         as_tuple=False).squeeze(1)
     delta = flat_memory - flat_embeds.index_select(0, positions)
@@ -237,17 +248,17 @@ class MemoryLLM(nn.Module):
 ```python
 # train.py（精简）
 self.memory.to(dtype=torch.bfloat16).train()
-self.llm.text_model.requires_grad_(False).eval()         # decoder 冻结，只训练记忆模块
+self.llm.text_model.requires_grad_(False).eval()   # 冻结 decoder
 ...
 optimizer = AdamW([p for p in self.parameters() if p.requires_grad],
                   lr=..., weight_decay=0.01)
 
-# memorilla/data.py（精简）：labels 把 prompt 和 padding 设成 -100，只留答案 token
+# memorilla/data.py（精简）：labels 里 prompt 和 padding 记为 -100
 def _labels(input_ids, attention_mask, prompt_lengths):
     labels = torch.full_like(input_ids, -100)            # IGNORE_INDEX
     for i, prompt_length in enumerate(prompt_lengths):
         start = int((attention_mask[i] == 0).sum()) + prompt_length
-        labels[i, start:] = input_ids[i, start:]         # 只有答案 token 被监督
+        labels[i, start:] = input_ids[i, start:]         # 只有答案被监督
     labels[attention_mask == 0] = -100
     return labels
 ```
@@ -265,37 +276,48 @@ def _labels(input_ids, attention_mask, prompt_lengths):
 把前面的片段按调用顺序串起来，就是 `MemoryVLLM` 的三段（`memorilla/vllm.py`，精简）：
 
 ```python
+# memorilla/vllm.py（精简）
 class MemoryVLLM:
-    def write(self, documents):                            # 写入：每个文档库一次
-        embeddings = torch.from_numpy(embed_texts(self.encoder, documents))[None]
-        return self.store(embeddings, ...)                 # [1, N, 2560]；可开 K/V 缓存
+    def write(self, documents):                  # 写入：每个文档库一次
+        embeddings = torch.from_numpy(
+            embed_texts(self.encoder, documents))[None]
+        return self.store(embeddings, ...)       # [1, N, 2560]
 
-    def answer(self, question, documents, ...):            # 读取：每个问题一次
-        if isinstance(documents, Collection):              # documents 是 write() 的返回值
+    def answer(self, question, documents, ...):  # 读取：每个问题一次
+        if isinstance(documents, Collection):    # write() 的返回值
             collection = documents
-            question_embeds = torch.from_numpy(embed_texts(self.encoder, [question]))
-        else:                                              # 否则文档和问题拼成一次编码调用
+            question_embeds = torch.from_numpy(
+                embed_texts(self.encoder, [question]))
+        else:                                    # 一次编码文档 + 问题
             embeddings = torch.from_numpy(
                 embed_texts(self.encoder, [*documents, question]))
-            collection = self.store(embeddings[None, :-1],
-                                    torch.zeros(1, len(documents), dtype=torch.bool))
+            collection = self.store(
+                embeddings[None, :-1],
+                torch.zeros(1, len(documents), dtype=torch.bool))
             question_embeds = embeddings[-1:]
         messages = build_messages(question, system_prompt,
                                   num_memories=self.memory.num_memories)
-        prompt = apply_chat_template(self.tokenizer, messages, add_generation_prompt=True)
-        inputs = self.tokenizer(prompt, return_tensors="pt")     # system 带 16 个 <|memory|>
-        memory_tokens = self.memory_tokens(collection, question_embeds)  # [1, 16, 4096]
-        (answer,) = self.decode(inputs["input_ids"], inputs["attention_mask"],
+        prompt = apply_chat_template(self.tokenizer, messages,
+                                     add_generation_prompt=True)
+        # system prompt 里带 16 个 <|memory|> 占位符
+        inputs = self.tokenizer(prompt, return_tensors="pt")
+        # 读出 16 个记忆 token：[1, 16, 4096]
+        memory_tokens = self.memory_tokens(collection, question_embeds)
+        (answer,) = self.decode(inputs["input_ids"],
+                                inputs["attention_mask"],
                                 memory_tokens, max_new_tokens)
         return answer.strip()
 
     def decode(self, input_ids, attention_mask, memory_tokens, ...):
-        inputs_embeds = inject_memory(self.embed_tokens(input_ids), memory_tokens,
-                                      input_ids, self.memory_token_id)
+        inputs_embeds = inject_memory(self.embed_tokens(input_ids),
+                                      memory_tokens, input_ids,
+                                      self.memory_token_id)
+        # 去掉左侧 padding 后，送给 vLLM 的是嵌入而非 token
         requests = [{"prompt_embeds": row[mask]}
                     for row, mask in zip(inputs_embeds, attention_mask)]
-        outputs = self.engine.generate(
-            requests, SamplingParams(max_tokens=max_new_tokens, temperature=0.0))
+        sampling = SamplingParams(max_tokens=max_new_tokens,
+                                  temperature=0.0)
+        outputs = self.engine.generate(requests, sampling_params=sampling)
         return [output.outputs[0].text for output in outputs]
 ```
 
@@ -304,9 +326,9 @@ class MemoryVLLM:
 - **`memory_cache` 还把「读取」再拆了一半。** slot 读文档的 cross-attention 里，文档侧的 K、V 只跟文档有关、与问题无关：`write_cache` 每个库只算一次（每 65,536 篇一块投影），之后每个问题只剩 16 个 slot 的 query 侧（`_attend_cached`：query × K、softmax、× V，两次矩阵乘）。代码注释写明 `read_cache` 与 `forward` 的结果在浮点舍入误差内一致。
 
 ```python
-# memorilla/memory.py（精简）：project_documents —— write_cache 的内核
-docs = self.doc_norm(doc_embeds[:, start : start + chunk_size])    # 只依赖文档，不问问题
-for attn in self.cross_attn_layers:                                # 2 层的 K、V 各存一份
+# memorilla/memory.py（精简）：project_documents 是 write_cache 的内核
+docs = self.doc_norm(doc_embeds[:, start : start + chunk_size])  # 只看文档
+for attn in self.cross_attn_layers:                # 每层各存一份 K、V
     keys = F.linear(docs, attn.in_proj_weight[dim : 2 * dim], ...)
     values = F.linear(docs, attn.in_proj_weight[2 * dim :], ...)
 ```
