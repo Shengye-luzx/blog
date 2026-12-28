@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .t14{font-size:14px;font-weight:700}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .st{fill:#DFF0DB;stroke:#6FAE6A;stroke-width:1.3}
+      .yl{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.5}
+      .sl{fill:#FFF3C9;stroke:#D4A93F;stroke-width:1.3}
+      .bl{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.4}
+      .pk{fill:#FADCE2;stroke:#D98A9B;stroke-width:1.4}
+      .or{fill:#FFD08A;stroke:#C98A2E;stroke-width:0.8}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .dot{fill:#6E9BE0}
+    </style>
+  </defs>
+
+  <rect width="880" height="400" fill="#fff"/>
+
+  <!-- ================= ① slots ================= -->
+  <text x="24" y="32" class="t14">① 16 个可学习 slot</text>
+
+  <rect x="40" y="64" width="56" height="26" rx="5" class="sl"/>
+  <text x="68" y="82" class="n12 ctr">q₁</text>
+  <rect x="40" y="96" width="56" height="26" rx="5" class="sl"/>
+  <text x="68" y="114" class="n12 ctr">q₂</text>
+  <text x="68" y="143" class="n12 ctr">⋮</text>
+  <rect x="40" y="150" width="56" height="26" rx="5" class="sl"/>
+  <text x="68" y="168" class="n12 ctr">q₁₆</text>
+
+  <text x="24" y="214" class="n12">Q₀：16 个 slot × 2560 维</text>
+  <text x="24" y="232" class="s11">Xavier 初始化，所有库共享</text>
+
+  <!-- ================= ② query conditioning ================= -->
+  <text x="200" y="32" class="t14">② 问题条件化</text>
+
+  <!-- query pill -->
+  <rect x="255" y="50" width="100" height="30" rx="15" class="bl"/>
+  <text x="305" y="70" class="n12 ctr">问题向量</text>
+  <path d="M305 80 V96" class="ln"/>
+
+  <!-- Q0 -> attn -->
+  <path d="M96 120 H281" class="ln"/>
+
+  <!-- attn circle -->
+  <circle cx="305" cy="120" r="22" class="pk"/>
+  <text x="305" y="124" class="n12 ctr">Attn</text>
+
+  <path d="M327 120 H347" class="ln"/>
+
+  <!-- plus circle -->
+  <circle cx="362" cy="120" r="13" class="pk"/>
+  <text x="362" y="125" class="n12 ctr">+</text>
+
+  <!-- residual bypass (below) -->
+  <path d="M210 120 C210 160 230 174 262 174 L336 174 C354 174 362 166 362 150 L362 137" class="ln"/>
+  <text x="300" y="192" class="s11 ctr">残差：把 Q₀ 直接加回来</text>
+
+  <!-- plus -> Qc stack -->
+  <path d="M375 120 H396" class="ln"/>
+
+  <text x="396" y="70" class="n12">Q<tspan dy="3" font-size="9">c</tspan><tspan dy="-3">：16 个 slot</tspan></text>
+  <rect x="400" y="80" width="46" height="24" rx="5" class="sl"/>
+  <circle cx="437" cy="92" r="3.5" class="dot"/>
+  <rect x="400" y="110" width="46" height="24" rx="5" class="sl"/>
+  <circle cx="437" cy="122" r="3.5" class="dot"/>
+  <text x="423" y="148" class="n12 ctr">⋮</text>
+  <rect x="400" y="156" width="46" height="24" rx="5" class="sl"/>
+  <circle cx="437" cy="168" r="3.5" class="dot"/>
+
+  <text x="200" y="214" class="n12">所有 slot 拿到同一个问题增量</text>
+  <text x="200" y="232" class="s11">残差保住 16 个 slot 之间的差异</text>
+
+  <!-- Qc -> module -->
+  <path d="M446 122 H466 V260 H484" class="ln"/>
+
+  <!-- ================= ③ read all docs ================= -->
+  <text x="486" y="32" class="t14">③ 读取全部文档</text>
+
+  <rect x="556" y="54" width="80" height="22" rx="5" class="st"/>
+  <text x="596" y="70" class="n12 ctr">d₁</text>
+  <rect x="556" y="82" width="80" height="22" rx="5" class="st"/>
+  <text x="596" y="98" class="n12 ctr">d₂</text>
+  <text x="596" y="122" class="n12 ctr">⋮</text>
+  <rect x="556" y="128" width="80" height="22" rx="5" class="st"/>
+  <text x="596" y="144" class="n12 ctr">d<tspan dy="2" font-size="9">N</tspan></text>
+
+  <text x="646" y="66" class="n12">Z<tspan dy="3" font-size="9">D</tspan></text>
+  <text x="646" y="86" class="s11">N 个文档向量</text>
+  <text x="646" y="102" class="s11">（与问题无关）</text>
+
+  <path d="M596 152 V188" class="ln"/>
+  <text x="604" y="176" class="s11">K, V</text>
+
+  <!-- big module box -->
+  <rect x="486" y="190" width="190" height="140" rx="10" class="yl"/>
+  <text x="581" y="224" class="t13 ctr">Cross-Attn</text>
+  <text x="581" y="242" class="s11 ctr">Q = Q_c，K = V = Z_D</text>
+  <text x="581" y="276" class="n12 ctr">Add &amp; Norm → FFN</text>
+  <text x="581" y="296" class="s11 ctr">×2 层（Perceiver 式，8 头）</text>
+
+  <text x="486" y="352" class="s11">每个 slot 对全部 N 篇做 softmax 加权</text>
+  <text x="486" y="370" class="s11">能跨文档组合，但不保证逐字记住</text>
+
+  <!-- module -> projection -->
+  <path d="M676 260 H700" class="ln"/>
+
+  <!-- ================= ④ projection ================= -->
+  <text x="712" y="32" class="t14">④ 投影</text>
+
+  <rect x="704" y="236" width="152" height="48" rx="8" class="pk"/>
+  <text x="780" y="256" class="n12 ctr">LayerNorm → Linear</text>
+  <text x="780" y="274" class="s11 ctr" fill="#9A5568">2560 → 4096</text>
+
+  <path d="M780 284 V310" class="ln"/>
+
+  <rect x="717" y="314" width="6" height="16" class="or"/>
+  <rect x="725" y="314" width="6" height="16" class="or"/>
+  <rect x="733" y="314" width="6" height="16" class="or"/>
+  <rect x="741" y="314" width="6" height="16" class="or"/>
+  <rect x="749" y="314" width="6" height="16" class="or"/>
+  <rect x="757" y="314" width="6" height="16" class="or"/>
+  <rect x="765" y="314" width="6" height="16" class="or"/>
+  <rect x="773" y="314" width="6" height="16" class="or"/>
+  <rect x="781" y="314" width="6" height="16" class="or"/>
+  <rect x="789" y="314" width="6" height="16" class="or"/>
+  <rect x="797" y="314" width="6" height="16" class="or"/>
+  <rect x="805" y="314" width="6" height="16" class="or"/>
+  <rect x="813" y="314" width="6" height="16" class="or"/>
+  <rect x="821" y="314" width="6" height="16" class="or"/>
+  <rect x="829" y="314" width="6" height="16" class="or"/>
+  <rect x="837" y="314" width="6" height="16" class="or"/>
+
+  <text x="780" y="354" class="n12 ctr">M：16 个记忆 token</text>
+  <text x="780" y="372" class="s11 ctr">→ 放进问题前面，送给冻结 LLM</text>
+</svg>
