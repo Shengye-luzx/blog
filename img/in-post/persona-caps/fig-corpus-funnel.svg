@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 634" width="880" height="634">
+  <defs>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei","Segoe UI Symbol",sans-serif;fill:#333}
+      .t15{font-size:15px;font-weight:700}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px}
+      .s12{font-size:12px;fill:#777}
+      .s11{font-size:11px;fill:#777}
+      .c11{font-size:11px;fill:#444}
+      .ctr{text-anchor:middle}
+      .st{fill:#DFF0DB;stroke:#6FAE6A;stroke-width:1.4}
+      .st2{fill:#E6F3E3;stroke:#8FC28A;stroke-width:1.2}
+      .or{fill:#FFD08A;stroke:#C98A2E;stroke-width:1.0}
+      .bl{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.4}
+      .pk{fill:#FADCE2;stroke:#D98A9B;stroke-width:1.4}
+      .yl{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.4}
+    </style>
+  </defs>
+
+  <rect width="880" height="634" fill="#fff"/>
+
+  <!-- ============ Funnel bars ============ -->
+  <!-- Row 1: 8672 -->
+  <rect x="118" y="44" width="700" height="26" rx="5" class="bl"/>
+  <text x="468" y="62" class="t13 ctr">8,672 条 ESM 记录</text>
+  <text x="118" y="88" class="c11">openESM 0060_beck（Beck &amp; Jackson 2022）：199 名学生 × ≈14 天 × 每天 4 次问卷</text>
+
+  <!-- Row 2: 680 -->
+  <rect x="118" y="108" width="196" height="26" rx="5" class="yl"/>
+  <text x="216" y="126" class="t13 ctr">680 条候选规则</text>
+  <text x="118" y="152" class="c11">效应量门槛：|d| ≥ 0.3，且该情境激活 / 未激活各 ≥ 30 次（人格四分位分箱）</text>
+
+  <!-- Row 3: 437 -->
+  <rect x="118" y="172" width="157" height="26" rx="5" class="yl"/>
+  <text x="196" y="190" class="t13 ctr">437 条签名模式</text>
+  <text x="118" y="216" class="c11">签名对比（Mischel &amp; Shoda）：同维度内 |d_high − d_low| ≥ 0.3，保留效应更大的一极</text>
+
+  <!-- Row 4: 231 -->
+  <rect x="118" y="236" width="114" height="26" rx="5" class="yl"/>
+  <text x="175" y="254" class="t13 ctr">231 条方向对齐</text>
+  <text x="118" y="280" class="c11">方向过滤：高极只留 d &gt; 0、低极只留 d &lt; 0（行为方向与人格极性一致）</text>
+
+  <!-- Row 5: 170 -->
+  <rect x="118" y="300" width="112" height="26" rx="5" class="yl"/>
+  <text x="174" y="318" class="t13 ctr">170 条入选规则</text>
+  <text x="118" y="344" class="c11">每个 (维度 × 极性) 格子按 |d| 取前 20 条</text>
+
+  <!-- Row 6: 166 -->
+  <rect x="118" y="364" width="97" height="26" rx="5" class="st"/>
+  <text x="166" y="382" class="t13 ctr">166 条 atom</text>
+  <text x="118" y="408" class="c11">MiniMax-M2.7 逐条语言化成第一人称 WHEN → THEN；10 个子库合计 166 条（170 → 166）</text>
+
+  <line x1="20" y1="426" x2="860" y2="426" stroke="#ECECEC" stroke-width="1" stroke-dasharray="4 5"/>
+
+  <!-- ============ 10 cells grid ============ -->
+  <text x="24" y="450" class="t13">10 个子库的 atom 数（高 / 低）</text>
+
+  <!-- high row: top 462 -->
+  <rect x="24" y="462" width="54" height="54" rx="5" class="st2"/>
+  <text x="51" y="478" class="s11 ctr">高 O</text>
+  <text x="51" y="502" class="t15 ctr">18</text>
+  <rect x="86" y="462" width="54" height="54" rx="5" class="st2"/>
+  <text x="113" y="478" class="s11 ctr">高 C</text>
+  <text x="113" y="502" class="t15 ctr">11</text>
+  <rect x="148" y="462" width="54" height="54" rx="5" class="st2"/>
+  <text x="175" y="478" class="s11 ctr">高 E</text>
+  <text x="175" y="502" class="t15 ctr">20</text>
+  <rect x="210" y="462" width="54" height="54" rx="5" class="st2"/>
+  <text x="237" y="478" class="s11 ctr">高 A</text>
+  <text x="237" y="502" class="t15 ctr">12</text>
+  <rect x="272" y="462" width="54" height="54" rx="5" class="st2"/>
+  <text x="299" y="478" class="s11 ctr">高 N</text>
+  <text x="299" y="502" class="t15 ctr">19</text>
+
+  <!-- low row: top 524 -->
+  <rect x="24" y="524" width="54" height="54" rx="5" class="or"/>
+  <text x="51" y="540" class="s11 ctr">低 O</text>
+  <text x="51" y="564" class="t15 ctr">20</text>
+  <rect x="86" y="524" width="54" height="54" rx="5" class="or"/>
+  <text x="113" y="540" class="s11 ctr">低 C</text>
+  <text x="113" y="564" class="t15 ctr">20</text>
+  <rect x="148" y="524" width="54" height="54" rx="5" class="or"/>
+  <text x="175" y="540" class="s11 ctr">低 E</text>
+  <text x="175" y="564" class="t15 ctr">19</text>
+  <rect x="210" y="524" width="54" height="54" rx="5" class="or"/>
+  <text x="237" y="540" class="s11 ctr">低 A</text>
+  <text x="237" y="564" class="t15 ctr">20</text>
+  <rect x="272" y="524" width="54" height="54" rx="5" class="pk"/>
+  <text x="299" y="540" class="s11 ctr">低 N</text>
+  <text x="299" y="564" class="t15 ctr" fill="#B03A48">7</text>
+
+  <!-- right-hand notes -->
+  <text x="344" y="478" class="t12">166 条 atom 只落在 21 个原始情境字段上</text>
+  <text x="344" y="496" class="c11">excited_schoolwork 26 · lonely 22 · positivity 15 · sociality 11</text>
+  <text x="344" y="512" class="c11">deception 10 · adversity 9 · duty 8 · sick 8 · procrastinating 7</text>
+  <text x="344" y="528" class="c11">interacted_friend 6 · in_class 6 · anxious_schoolwork 6 · tv 6</text>
+  <text x="344" y="544" class="c11">其余 8 个字段共 26 条（interacted_family、studying、negativity、</text>
+  <text x="344" y="560" class="c11">bored_schoolwork、internet、intellect、tired、sleeping）</text>
+  <text x="344" y="584" class="t12" fill="#B03A48">46 / 166（27.7%）绑定校园课业：excited_schoolwork 26 +</text>
+  <text x="344" y="600" class="c11">anxious_schoolwork 6 + in_class 6 + bored_schoolwork 4 + studying 4；low_neuroticism 只有 7 条</text>
+
+  <text x="24" y="624" class="s11">漏斗中间数（8,672 / 680 / 231）来自我们的复算记录；437 / 170 / 166 可直接在仓库文件的行数里核对。</text>
+</svg>

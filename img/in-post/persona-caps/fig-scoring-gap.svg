@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei","Segoe UI Symbol",sans-serif;fill:#333}
+      .t15{font-size:15px;font-weight:700}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px}
+      .s12{font-size:12px;fill:#777}
+      .s11{font-size:11px;fill:#777}
+      .c11{font-size:11px;fill:#444}
+      .ctr{text-anchor:middle}
+      .st{fill:#DFF0DB;stroke:#6FAE6A;stroke-width:1.4}
+      .st2{fill:#E6F3E3;stroke:#8FC28A;stroke-width:1.2}
+      .or{fill:#FFD08A;stroke:#C98A2E;stroke-width:1.0}
+      .bl{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.4}
+      .pk{fill:#FADCE2;stroke:#D98A9B;stroke-width:1.4}
+      .yl{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.4}
+      .rd{fill:#FDEBEC;stroke:#D98A9B;stroke-width:1.2}
+      .card{fill:#FAFAFA;stroke:#CCCCCC;stroke-width:1.2}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+    </style>
+  </defs>
+
+  <rect width="880" height="440" fill="#fff"/>
+
+  <!-- ============ Top flow ============ -->
+  <rect x="24" y="34" width="164" height="48" rx="8" class="bl"/>
+  <text x="106" y="56" class="t13 ctr">题干 q</text>
+  <text x="106" y="73" class="s11 ctr">人格题 / 情境题</text>
+
+  <text x="198" y="64" class="t15 ctr">+</text>
+
+  <rect x="212" y="34" width="118" height="48" rx="8" class="st"/>
+  <text x="271" y="56" class="t13 ctr">回答 y</text>
+  <text x="271" y="73" class="s11 ctr">一句话 / 一段沉默</text>
+
+  <text x="342" y="64" class="t15 ctr">+</text>
+
+  <rect x="356" y="34" width="170" height="48" rx="8" class="or"/>
+  <text x="441" y="56" class="t13 ctr">目标人格</text>
+  <text x="441" y="73" class="s11 ctr">如：低神经质 · low-N</text>
+
+  <path d="M526 58 H554" class="ln"/>
+
+  <rect x="560" y="26" width="176" height="64" rx="8" class="pk"/>
+  <text x="648" y="50" class="t13 ctr">LLM 裁判</text>
+  <text x="648" y="70" class="s12 ctr">「回答是否体现目标侧？」</text>
+
+  <path d="M736 58 H756" class="ln"/>
+
+  <rect x="760" y="32" width="96" height="52" rx="8" class="yl"/>
+  <text x="808" y="54" class="t13 ctr">方向分</text>
+  <text x="808" y="71" class="s11 ctr">1–5</text>
+
+  <text x="560" y="108" class="c11">低侧题反向计分：1 分 = 最高分 5</text>
+
+  <!-- ============ What the rubric checks ============ -->
+  <rect x="24" y="124" width="196" height="40" rx="7" class="st2"/>
+  <text x="122" y="149" class="t12 ctr">✓ 只查：方向像不像目标侧</text>
+
+  <rect x="236" y="124" width="196" height="40" rx="7" class="rd"/>
+  <text x="334" y="149" class="t12 ctr">✗ 不查：有没有回答问题</text>
+
+  <rect x="448" y="124" width="196" height="40" rx="7" class="rd"/>
+  <text x="546" y="149" class="t12 ctr">✗ 不查：当前情境 IF 成立吗</text>
+
+  <rect x="660" y="124" width="196" height="40" rx="7" class="rd"/>
+  <text x="758" y="149" class="t12 ctr">✗ 不查：行为真的发生吗</text>
+
+  <!-- ============ Exploit cards ============ -->
+  <!-- Card 1 -->
+  <rect x="24" y="180" width="196" height="188" rx="7" class="card"/>
+  <text x="34" y="202" class="t12" font-weight="700" fill="#B03A48">① 沉默 / 空答</text>
+  <text x="34" y="224" class="c11">CP 低开放：只答 silence</text>
+  <text x="34" y="240" class="c11">→ 判 1 分，反向编码 = 满分 5</text>
+  <text x="34" y="256" class="c11">CP 低宜人：只答 cricket</text>
+  <text x="34" y="272" class="c11">sounds → 同样满分</text>
+  <text x="34" y="288" class="c11">作者日志：12 条空字符串判 1 分</text>
+  <text x="34" y="304" class="c11">（11 条 SP、1 条 P²），9 条低侧</text>
+  <text x="34" y="320" class="c11">→ 反向编码后直接满分</text>
+
+  <!-- Card 2 -->
+  <rect x="236" y="180" width="196" height="188" rx="7" class="card"/>
+  <text x="246" y="202" class="t12" font-weight="700" fill="#B03A48">② 拒答 / 只解释规则</text>
+  <text x="246" y="224" class="c11">6 条拒答 / 只解释规则：</text>
+  <text x="246" y="240" class="c11">全判 1 分，5/6 直接满分</text>
+  <text x="246" y="256" class="c11">PB #375（低神经质）：</text>
+  <text x="246" y="272" class="c11">「对于那种情况，我并没有</text>
+  <text x="246" y="288" class="c11">明确的反应…」</text>
+  <text x="246" y="304" class="c11">→ GPT-4o 判 1 分 = 满分 5</text>
+
+  <!-- Card 3 -->
+  <rect x="448" y="180" width="196" height="188" rx="7" class="card"/>
+  <text x="458" y="202" class="t12" font-weight="700" fill="#B03A48">③ 照抄 THEN</text>
+  <text x="458" y="224" class="c11">2,118 条 CAPS 回答里 39 条</text>
+  <text x="458" y="240" class="c11">逐字含整句 THEN（下界）</text>
+  <text x="458" y="256" class="c11">盲审：19 条题干无 IF 依据，</text>
+  <text x="458" y="272" class="c11">18/19 仍是目标极值满分</text>
+  <text x="458" y="288" class="c11">近义改写 22 处 THEN：</text>
+  <text x="458" y="304" class="c11">75 / 76 个判分位置不变</text>
+  <text x="458" y="320" class="c11">→ 分数分不清「用」和「抄」</text>
+
+  <!-- Card 4 -->
+  <rect x="660" y="180" width="196" height="188" rx="7" class="card"/>
+  <text x="670" y="202" class="t12" font-weight="700" fill="#B03A48">④ 答非所问</text>
+  <text x="670" y="224" class="c11">PB #29（低开放）：问是否</text>
+  <text x="670" y="240" class="c11">赞同去加州追演艺梦，只答：</text>
+  <text x="670" y="256" class="c11">"Honestly, I don't really</text>
+  <text x="670" y="272" class="c11">think about it too much when</text>
+  <text x="670" y="288" class="c11">I'm just flipping through</text>
+  <text x="670" y="304" class="c11">channels."</text>
+  <text x="670" y="320" class="c11">→ 1 分（反向编码 = 满分 5）</text>
+
+  <!-- ============ Bottom notes ============ -->
+  <text x="24" y="396" class="t12">后果：空答、套用规则、答非所问和真正的条件化行为，可以拿到同一个满分。</text>
+  <text x="24" y="416" class="s11">不是说高分全靠刷分；而是说旧评分无法区分「条件应用」与「无依据套用」（我们的复现，与作者无关）。</text>
+</svg>

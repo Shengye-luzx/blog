@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440">
+  <defs>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei","Segoe UI Symbol",sans-serif;fill:#333}
+      .t15{font-size:15px;font-weight:700}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px}
+      .s12{font-size:12px;fill:#777}
+      .s11{font-size:11px;fill:#777}
+      .c11{font-size:11px;fill:#444}
+      .ctr{text-anchor:middle}
+      .end{text-anchor:end}
+      .ctx{fill:#F1F5FB;stroke:#9FB0C8;stroke-width:1.3}
+      .fr{fill:#9DBBF0;stroke:#6E9BE0;stroke-width:1.0}
+      .co{fill:#FFD08A;stroke:#C98A2E;stroke-width:1.0}
+    </style>
+  </defs>
+
+  <rect width="880" height="440" fill="#fff"/>
+
+  <!-- ============ Legend ============ -->
+  <rect x="60" y="34" width="12" height="12" rx="2" class="fr"/>
+  <text x="78" y="45" class="s11">朋友 / 熟人</text>
+  <rect x="170" y="34" width="12" height="12" rx="2" class="co"/>
+  <text x="188" y="45" class="s11">同事</text>
+  <text x="24" y="68" class="s11">评分（1–6）</text>
+
+  <!-- ============ Gridlines & axis ============ -->
+  <line x1="56" y1="336" x2="540" y2="336" stroke="#999" stroke-width="1.2"/>
+  <line x1="56" y1="286" x2="540" y2="286" stroke="#EEE" stroke-width="1"/>
+  <line x1="56" y1="236" x2="540" y2="236" stroke="#EEE" stroke-width="1"/>
+  <line x1="56" y1="186" x2="540" y2="186" stroke="#EEE" stroke-width="1"/>
+  <line x1="56" y1="136" x2="540" y2="136" stroke="#EEE" stroke-width="1"/>
+  <line x1="56" y1="86" x2="540" y2="86" stroke="#EEE" stroke-width="1"/>
+
+  <text x="48" y="340" class="s11 end">1</text>
+  <text x="48" y="290" class="s11 end">2</text>
+  <text x="48" y="240" class="s11 end">3</text>
+  <text x="48" y="190" class="s11 end">4</text>
+  <text x="48" y="140" class="s11 end">5</text>
+  <text x="48" y="90" class="s11 end">6</text>
+
+  <!-- ============ Bars: group 1 real high-extraversion (2.86 / 3.45) ============ -->
+  <rect x="84" y="243" width="52" height="93" class="fr"/>
+  <text x="110" y="237" class="s11 ctr">2.86</text>
+  <rect x="144" y="213.5" width="52" height="122.5" class="co"/>
+  <text x="170" y="207.5" class="s11 ctr">3.45</text>
+  <text x="140" y="356" class="t12 ctr">真人（高外向组）</text>
+
+  <!-- ============ Bars: group 2 Qwen CAPS (5.98 / 5.50) ============ -->
+  <rect x="239" y="87" width="52" height="249" class="fr"/>
+  <text x="265" y="81" class="s11 ctr">5.98</text>
+  <rect x="299" y="111" width="52" height="225" class="co"/>
+  <text x="325" y="105" class="s11 ctr">5.50</text>
+  <text x="295" y="356" class="t12 ctr">Qwen · CAPS</text>
+
+  <!-- ============ Bars: group 3 Llama 3 CAPS (5.23 / 4.36) ============ -->
+  <rect x="394" y="124.5" width="52" height="211.5" class="fr"/>
+  <text x="420" y="118.5" class="s11 ctr">5.23</text>
+  <rect x="454" y="168" width="52" height="168" class="co"/>
+  <text x="480" y="162" class="s11 ctr">4.36</text>
+  <text x="450" y="356" class="t12 ctr">Llama 3 · CAPS</text>
+
+  <!-- ============ Right panel ============ -->
+  <rect x="580" y="26" width="276" height="364" rx="8" class="ctx"/>
+
+  <text x="594" y="52" class="t12" font-weight="700">朋友 − 同事 的评分差（Δ高）</text>
+  <text x="594" y="80" class="c11">真人（高外向组）</text>
+  <text x="842" y="80" class="t13 end" fill="#3B8C3B">−0.59</text>
+  <text x="594" y="104" class="c11">Qwen · CAPS</text>
+  <text x="842" y="104" class="t13 end" fill="#C0504D">+0.48</text>
+  <text x="594" y="128" class="c11">Llama 3 · CAPS</text>
+  <text x="842" y="128" class="t13 end" fill="#C0504D">+0.87</text>
+
+  <line x1="594" y1="146" x2="842" y2="146" stroke="#D5DCE8" stroke-width="1"/>
+
+  <text x="594" y="170" class="t12" font-weight="700">交互项 I = Δ高 − Δ低</text>
+  <text x="594" y="196" class="c11">真人</text>
+  <text x="842" y="196" class="t13 end" fill="#3B8C3B">−0.41</text>
+  <text x="594" y="220" class="c11">Qwen · CAPS</text>
+  <text x="842" y="220" class="t13 end" fill="#C0504D">+0.93</text>
+  <text x="594" y="244" class="c11">Llama 3 · CAPS</text>
+  <text x="842" y="244" class="t13 end" fill="#C0504D">+0.83</text>
+
+  <line x1="594" y1="262" x2="842" y2="262" stroke="#D5DCE8" stroke-width="1"/>
+
+  <text x="594" y="284" class="c11">真人：在同事面前更带头；</text>
+  <text x="594" y="300" class="c11">CAPS 模拟：在朋友面前更带头，</text>
+  <text x="594" y="316" class="c11">方向正好相反。</text>
+  <text x="594" y="340" class="c11">真人高低两组 12 项平均差 0.329 分，</text>
+  <text x="594" y="356" class="c11">CAPS 三模型高低组差 2.0–3.4 分</text>
+  <text x="594" y="372" class="c11">（原始极端设定放大个体差异 6–10 倍）</text>
+
+  <!-- ============ Footnotes ============ -->
+  <text x="24" y="404" class="s11">EMOTIONS S2 第一波：12 项互动对象对比（1–6 量表）。真人在「互动中带头」一项上朋友 2.86 vs 同事 3.45；</text>
+  <text x="24" y="420" class="s11">CAPS 模拟把方向反了过来（Qwen 5.98 vs 5.50，Llama 3 5.23 vs 4.36），并把低外向组压到约 1.1 分。</text>
+</svg>

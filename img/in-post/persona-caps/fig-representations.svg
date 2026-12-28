@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 440" width="880" height="440">
+  <defs>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei","Segoe UI Symbol",sans-serif;fill:#333}
+      .t15{font-size:15px;font-weight:700}
+      .t14{font-size:14px;font-weight:700}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px}
+      .s12{font-size:12px;fill:#777}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .st{fill:#DFF0DB;stroke:#6FAE6A;stroke-width:1.4}
+      .st2{fill:#E6F3E3;stroke:#8FC28A;stroke-width:1.2}
+      .yl{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.5}
+      .or{fill:#FFD08A;stroke:#C98A2E;stroke-width:1.0}
+      .bl{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.4}
+      .pk{fill:#FADCE2;stroke:#D98A9B;stroke-width:1.4}
+      .gr{fill:#F2F2F2;stroke:#AAAAAA;stroke-width:1.4}
+      .ctx{fill:#F1F5FB;stroke:#9FB0C8;stroke-width:1.3}
+      .tl{fill:#B7C4D8}
+      .doc{fill:#fff;stroke:#B3B3B3;stroke-width:1.2}
+      .ok{font-size:15px;font-weight:700;fill:#3B8C3B}
+      .no{font-size:15px;font-weight:700;fill:#C0504D}
+      .pt{font-size:15px;font-weight:700;fill:#C98A2E}
+    </style>
+  </defs>
+
+  <rect width="880" height="440" fill="#fff"/>
+
+  <!-- ============ Card 1: persona-as-string ============ -->
+  <text x="24" y="30" class="t14">① Persona-as-string</text>
+  <text x="24" y="48" class="s11">标签提示 · 人物卡 · P² 段落</text>
+  <rect x="24" y="58" width="272" height="150" rx="8" class="ctx"/>
+  <rect x="40" y="72" width="240" height="82" rx="5" class="doc"/>
+  <text x="52" y="94" class="t12">You are a highly extraverted person.</text>
+  <rect x="52" y="104" width="196" height="5" rx="2" class="tl"/>
+  <rect x="52" y="115" width="164" height="5" rx="2" class="tl"/>
+  <rect x="52" y="126" width="180" height="5" rx="2" class="tl"/>
+  <text x="52" y="145" class="s11">整段人设，每次全部塞进 prompt</text>
+  <text x="40" y="176" class="t12">改人设 = 重写整段</text>
+  <text x="40" y="194" class="s11">没有“改哪一句”的单元，也没有检索</text>
+
+  <!-- ============ Card 2: persona-as-vector ============ -->
+  <text x="304" y="30" class="t14">② Persona-as-vector</text>
+  <text x="304" y="48" class="s11">神经元 steering · persona vectors</text>
+  <rect x="304" y="58" width="272" height="150" rx="8" class="ctx"/>
+  <line x1="337" y1="84" x2="375" y2="80" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="84" x2="375" y2="108" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="84" x2="375" y2="136" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="108" x2="375" y2="80" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="108" x2="375" y2="108" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="108" x2="375" y2="136" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="132" x2="375" y2="80" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="132" x2="375" y2="108" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="337" y1="132" x2="375" y2="136" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="389" y1="80" x2="425" y2="108" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="389" y1="108" x2="425" y2="108" stroke="#9FB0C8" stroke-width="1"/>
+  <line x1="389" y1="136" x2="425" y2="108" stroke="#9FB0C8" stroke-width="1"/>
+  <circle cx="330" cy="84" r="7" class="bl"/>
+  <circle cx="330" cy="108" r="7" class="bl"/>
+  <circle cx="330" cy="132" r="7" class="bl"/>
+  <circle cx="382" cy="80" r="7" class="gr"/>
+  <circle cx="382" cy="108" r="7" class="gr"/>
+  <circle cx="382" cy="136" r="7" class="gr"/>
+  <circle cx="432" cy="108" r="7" class="pk"/>
+  <text x="444" y="106" class="t12">h ← h + α·v</text>
+  <text x="444" y="122" class="s11">需模型内部访问</text>
+  <text x="320" y="176" class="t12">向量不可读，只能整体调 α</text>
+  <text x="320" y="194" class="s11">NPTI、IRiS 属于这一类</text>
+
+  <!-- ============ Card 3: Persona-CAPS ============ -->
+  <text x="584" y="30" class="t14">③ Persona-CAPS</text>
+  <text x="584" y="48" class="s11">if-then atom 语料 + 情境检索</text>
+  <rect x="584" y="58" width="272" height="150" rx="8" class="ctx"/>
+  <rect x="598" y="68" width="24" height="16" rx="3" class="st"/>
+  <rect x="628" y="68" width="24" height="16" rx="3" class="st"/>
+  <rect x="658" y="68" width="24" height="16" rx="3" class="st"/>
+  <rect x="688" y="68" width="24" height="16" rx="3" class="st"/>
+  <rect x="718" y="68" width="24" height="16" rx="3" class="st"/>
+  <rect x="598" y="88" width="24" height="16" rx="3" class="or"/>
+  <rect x="628" y="88" width="24" height="16" rx="3" class="or"/>
+  <rect x="658" y="88" width="24" height="16" rx="3" class="or"/>
+  <rect x="688" y="88" width="24" height="16" rx="3" class="or"/>
+  <rect x="718" y="88" width="24" height="16" rx="3" class="or"/>
+  <text x="752" y="81" class="s11">high × 5</text>
+  <text x="752" y="101" class="s11">low × 5</text>
+  <text x="598" y="123" class="s11">10 个 (维度 × 极性) 子库，共 166 条 atom</text>
+  <text x="598" y="142" class="t12">问题 → 检索 top-4 条 WHEN → THEN</text>
+  <text x="598" y="158" class="s11">system prompt 里没有任何特质标签</text>
+  <text x="598" y="174" class="s11">每条回答记录 fired atoms → ESM 数据行</text>
+  <text x="598" y="192" class="t12">改人格 = 改一行 JSONL，再重新验证</text>
+
+  <!-- ============ Bottom table ============ -->
+  <text x="24" y="234" class="t12" font-weight="700">治理要求（原论文 Table 1）</text>
+  <text x="484" y="234" class="t12 ctr" font-weight="700">string 家族</text>
+  <text x="634" y="234" class="t12 ctr" font-weight="700">vector 家族</text>
+  <text x="782" y="234" class="t12 ctr" font-weight="700">Persona-CAPS</text>
+
+  <rect x="24" y="244" width="832" height="27" fill="#F7F9FC"/>
+  <text x="32" y="262" class="t12">闭源模型即可用（不需要权重访问）</text>
+  <text x="484" y="263" class="ok ctr">✓</text>
+  <text x="634" y="263" class="pt ctr">△</text>
+  <text x="782" y="263" class="ok ctr">✓</text>
+  <line x1="24" y1="271" x2="856" y2="271" stroke="#E6E6E6" stroke-width="1"/>
+
+  <rect x="24" y="272" width="832" height="27" fill="#F7F9FC"/>
+  <text x="32" y="290" class="t12">人类可读（自然语言内容）</text>
+  <text x="484" y="291" class="ok ctr">✓</text>
+  <text x="634" y="291" class="no ctr">✗</text>
+  <text x="782" y="291" class="ok ctr">✓</text>
+  <line x1="24" y1="299" x2="856" y2="299" stroke="#E6E6E6" stroke-width="1"/>
+
+  <rect x="24" y="300" width="832" height="27" fill="#F7F9FC"/>
+  <text x="32" y="318" class="t12">单元级编辑（改一行，而非重写整段）</text>
+  <text x="484" y="319" class="no ctr">✗</text>
+  <text x="634" y="319" class="no ctr">✗</text>
+  <text x="782" y="319" class="ok ctr">✓</text>
+  <line x1="24" y1="327" x2="856" y2="327" stroke="#E6E6E6" stroke-width="1"/>
+
+  <rect x="24" y="328" width="832" height="27" fill="#F7F9FC"/>
+  <text x="32" y="346" class="t12">逐响应溯源（追到真人数据行）</text>
+  <text x="484" y="347" class="no ctr">✗</text>
+  <text x="634" y="347" class="no ctr">✗</text>
+  <text x="782" y="347" class="ok ctr">✓</text>
+  <line x1="24" y1="355" x2="856" y2="355" stroke="#E6E6E6" stroke-width="1"/>
+
+  <rect x="24" y="356" width="832" height="27" fill="#F7F9FC"/>
+  <text x="32" y="374" class="t12">LLM 接口不带标签</text>
+  <text x="474" y="375" class="no ctr">✗</text>
+  <text x="496" y="375" class="pt ctr">△</text>
+  <text x="634" y="375" class="pt ctr">△</text>
+  <text x="782" y="375" class="ok ctr">✓</text>
+
+  <text x="24" y="404" class="s11">✓ 成立　✗ 不成立　△ 部分成立：P² 把段落改写得不带标签（仅改写模板）；IRiS 推理时不带标签，但需用带标签向量校准</text>
+  <text x="24" y="422" class="s11">Persona-CAPS 是唯一五项全占的方法（原论文 Table 1）；控制强度与两条强基线竞争，而非压倒。</text>
+</svg>
