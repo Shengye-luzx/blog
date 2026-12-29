@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 510" width="880" height="510">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .s12{font-size:12px;fill:#777}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .k{fill:#DFF0DB;stroke:#6FAE6A;stroke-width:1.2}
+      .d{fill:#F3F3F3;stroke:#BBBBBB;stroke-width:1}
+      .q{fill:#ECECEC;stroke:#9A9A9A;stroke-width:1.2;stroke-dasharray:3 2}
+      .pad{fill:#E6E6E6;stroke:#9A9A9A;stroke-width:1.2}
+      .chip-x{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.2}
+      .chip-y{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.2}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+    </style>
+  </defs>
+
+  <rect width="880" height="510" fill="#fff"/>
+
+  <!-- ============ Panel A ============ -->
+  <text x="24" y="30" class="t13">① aggr_id.py：全局一维编号，每条样本的历史后面空 1 格</text>
+
+  <!-- index labels -->
+  <g class="s11 ctr">
+    <text x="59" y="50">0</text><text x="133" y="50">1</text><text x="207" y="50">2</text><text x="281" y="50">3</text>
+    <text x="355" y="50">4</text><text x="429" y="50">5</text><text x="503" y="50">6</text><text x="577" y="50">7</text>
+  </g>
+
+  <!-- cells -->
+  <g>
+    <rect x="24" y="56" width="70" height="30" class="k"/><text x="59" y="75" class="n12 ctr">h_a1</text>
+    <rect x="98" y="56" width="70" height="30" class="k"/><text x="133" y="75" class="n12 ctr">h_a2</text>
+    <rect x="172" y="56" width="70" height="30" class="k"/><text x="207" y="75" class="n12 ctr">h_a3</text>
+    <rect x="246" y="56" width="70" height="30" class="q"/><text x="281" y="75" class="s12 ctr">q_a</text>
+    <rect x="320" y="56" width="70" height="30" class="k"/><text x="355" y="75" class="n12 ctr">h_b1</text>
+    <rect x="394" y="56" width="70" height="30" class="k"/><text x="429" y="75" class="n12 ctr">h_b2</text>
+    <rect x="468" y="56" width="70" height="30" class="k"/><text x="503" y="75" class="n12 ctr">h_b3</text>
+    <rect x="542" y="56" width="70" height="30" class="q"/><text x="577" y="75" class="s12 ctr">q_b</text>
+  </g>
+
+  <!-- brackets under groups -->
+  <path d="M26 92 V96 H240 V92" fill="none" stroke="#6FAE6A" stroke-width="1.3"/>
+  <path d="M322 92 V96 H536 V92" fill="none" stroke="#6FAE6A" stroke-width="1.3"/>
+  <text x="133" y="112" class="s12 ctr">样本 A：his_id = [0, 1, 2]</text>
+  <text x="429" y="112" class="s12 ctr">样本 B：his_id = [4, 5, 6]</text>
+  <text x="281" y="103" class="s11 ctr">跳过</text>
+  <text x="577" y="103" class="s11 ctr">跳过</text>
+
+  <!-- right notes -->
+  <text x="630" y="66" class="s11">h_* ：历史文本的 [CLS] 向量</text>
+  <text x="630" y="83" class="s11">q_* ：该样本问题的向量</text>
+  <text x="630" y="104" class="s11">写入顺序（embedding.py）：</text>
+  <text x="630" y="120" class="s11">profile_txt + [question]</text>
+  <text x="630" y="140" class="s11">问题也占一行，但 his_id 由</text>
+  <text x="630" y="156" class="s11">range(start, start+len) 生成，</text>
+  <text x="630" y="172" class="s11">永远跳过它</text>
+
+  <text x="24" y="142" class="s12">start 每处理一条样本前进 his_len + 1：多出来的那 1 格就是这条样本的问题向量，训练和推理都不引用</text>
+
+  <!-- ============ Panel B ============ -->
+  <text x="24" y="190" class="t13">② 训练时的历史表：整表前拼一行 0，his_id 整体 +1（pad_his）</text>
+
+  <g class="s11 ctr">
+    <text x="59" y="212">0</text><text x="133" y="212">1</text><text x="207" y="212">2</text><text x="281" y="212">3</text>
+    <text x="355" y="212">4</text><text x="429" y="212">5</text><text x="503" y="212">6</text><text x="577" y="212">7</text>
+  </g>
+
+  <g>
+    <rect x="24" y="218" width="70" height="30" class="pad"/><text x="59" y="237" class="s12 ctr">pad</text>
+    <rect x="98" y="218" width="70" height="30" class="k"/><text x="133" y="237" class="n12 ctr">h_a1</text>
+    <rect x="172" y="218" width="70" height="30" class="k"/><text x="207" y="237" class="n12 ctr">h_a2</text>
+    <rect x="246" y="218" width="70" height="30" class="k"/><text x="281" y="237" class="n12 ctr">h_a3</text>
+    <rect x="320" y="218" width="70" height="30" class="q"/><text x="355" y="237" class="s12 ctr">q_a</text>
+    <rect x="394" y="218" width="70" height="30" class="k"/><text x="429" y="237" class="n12 ctr">h_b1</text>
+    <rect x="468" y="218" width="70" height="30" class="k"/><text x="503" y="237" class="n12 ctr">h_b2</text>
+    <rect x="542" y="218" width="70" height="30" class="k"/><text x="577" y="237" class="n12 ctr">h_b3</text>
+  </g>
+
+  <text x="24" y="270" class="s12">表行 0 = torch.zeros(768) 补零行；表行 i + 1 对应 .emb 第 i 行 → 样本 A 的 his_id 变为 [1, 2, 3]</text>
+  <text x="24" y="288" class="s11">his_id = [x + 1 for x in his_id[-512:]] + [0] * (512 − len(his_id))；his_id == 0 的位置在 softmax 前被填 −inf</text>
+
+  <!-- ============ Panel C ============ -->
+  <text x="24" y="318" class="t13">③ 训练集增强：同一道题随机删掉一小半历史，x 与 y 不变；验证集不增强</text>
+
+  <text x="24" y="344" class="s12">1 道训练题：len(his_id) = n &gt; 2</text>
+  <!-- 10 cells all kept -->
+  <g>
+    <rect x="24" y="354" width="20" height="18" class="k"/><rect x="46" y="354" width="20" height="18" class="k"/><rect x="68" y="354" width="20" height="18" class="k"/><rect x="90" y="354" width="20" height="18" class="k"/><rect x="112" y="354" width="20" height="18" class="k"/><rect x="134" y="354" width="20" height="18" class="k"/><rect x="156" y="354" width="20" height="18" class="k"/><rect x="178" y="354" width="20" height="18" class="k"/><rect x="200" y="354" width="20" height="18" class="k"/><rect x="222" y="354" width="20" height="18" class="k"/>
+  </g>
+  <text x="24" y="388" class="s11">h1 … h10：原始 his_id</text>
+  <rect x="24" y="398" width="78" height="22" rx="5" class="chip-x"/>
+  <text x="63" y="413" class="s12 ctr">x 不变</text>
+  <rect x="110" y="398" width="78" height="22" rx="5" class="chip-y"/>
+  <text x="149" y="413" class="s12 ctr">y 不变</text>
+  <text x="24" y="444" class="s11">验证集：不增强，1 题 1 条</text>
+  <text x="24" y="460" class="s11">（dev_profile.json）</text>
+
+  <!-- arrow -->
+  <path d="M246 363 H290" class="ln"/>
+  <text x="268" y="355" class="s11 ctr">×10 次</text>
+  <text x="268" y="379" class="s11 ctr">抽样</text>
+
+  <!-- augmented rows -->
+  <g>
+    <!-- row 1: keep 7 (del idx 2,6,9) -->
+    <rect x="300" y="336" width="20" height="18" class="k"/><rect x="322" y="336" width="20" height="18" class="k"/><rect x="344" y="336" width="20" height="18" class="d"/><rect x="366" y="336" width="20" height="18" class="k"/><rect x="388" y="336" width="20" height="18" class="k"/><rect x="410" y="336" width="20" height="18" class="k"/><rect x="432" y="336" width="20" height="18" class="d"/><rect x="454" y="336" width="20" height="18" class="k"/><rect x="476" y="336" width="20" height="18" class="k"/><rect x="498" y="336" width="20" height="18" class="d"/>
+    <text x="530" y="350" class="s12">增强 ①：删 3 条，保留 7 条</text>
+
+    <!-- row 2: keep 5 (kept 1,2,5,6,8) -->
+    <rect x="300" y="366" width="20" height="18" class="d"/><rect x="322" y="366" width="20" height="18" class="k"/><rect x="344" y="366" width="20" height="18" class="k"/><rect x="366" y="366" width="20" height="18" class="d"/><rect x="388" y="366" width="20" height="18" class="d"/><rect x="410" y="366" width="20" height="18" class="k"/><rect x="432" y="366" width="20" height="18" class="k"/><rect x="454" y="366" width="20" height="18" class="d"/><rect x="476" y="366" width="20" height="18" class="k"/><rect x="498" y="366" width="20" height="18" class="d"/>
+    <text x="530" y="380" class="s12">增强 ②：删 5 条，保留 5 条</text>
+
+    <!-- row 3: keep 9 (del idx 4) -->
+    <rect x="300" y="396" width="20" height="18" class="k"/><rect x="322" y="396" width="20" height="18" class="k"/><rect x="344" y="396" width="20" height="18" class="k"/><rect x="366" y="396" width="20" height="18" class="k"/><rect x="388" y="396" width="20" height="18" class="d"/><rect x="410" y="396" width="20" height="18" class="k"/><rect x="432" y="396" width="20" height="18" class="k"/><rect x="454" y="396" width="20" height="18" class="k"/><rect x="476" y="396" width="20" height="18" class="k"/><rect x="498" y="396" width="20" height="18" class="k"/>
+    <text x="530" y="410" class="s12">增强 ③：删 1 条，保留 9 条</text>
+
+    <text x="300" y="434" class="s11">…… 第 ④–⑩ 份同理，共 10 份（先写增强，最后写原始）</text>
+  </g>
+
+  <rect x="300" y="444" width="14" height="14" class="k"/>
+  <text x="320" y="455" class="s11">进入本次 his_id</text>
+  <rect x="418" y="444" width="14" height="14" class="d"/>
+  <text x="438" y="455" class="s11">本次删掉</text>
+
+  <text x="24" y="486" class="s12">n = 10 → del_n = int(n · U(0, 0.5)) + 1 ∈ {1, …, 5}；random.sample 不保序，顺带打乱历史顺序</text>
+</svg>

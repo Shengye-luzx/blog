@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" width="880" height="480">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .s12{font-size:12px;fill:#777}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .tok{fill:#fff;stroke:#8A8A8A;stroke-width:1.2}
+      .tok-i{fill:#FADCE2;stroke:#D98A9B;stroke-width:1.4}
+      .tok-p{fill:#FFE3B3;stroke:#C98A2E;stroke-width:1.4}
+      .tok-q{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.2}
+      .emb{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.1}
+      .emb-i{fill:#F6C9D3;stroke:#D98A9B;stroke-width:1.6}
+      .emb-p{fill:#FFD08A;stroke:#C98A2E;stroke-width:1.6}
+      .tr{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.5}
+      .tr2{fill:#FFF3CC;stroke:#D4A93F;stroke-width:1.3}
+      .gr{fill:#F2F2F2;stroke:#AAAAAA;stroke-width:1.4}
+      .code{fill:#F5F5F5;stroke:#CCCCCC;stroke-width:1.2}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .ln2{stroke:#999;stroke-width:1.3;fill:none;marker-end:url(#arw)}
+    </style>
+  </defs>
+
+  <rect width="880" height="480" fill="#fff"/>
+
+  <!-- ============ token row ============ -->
+  <text x="24" y="28" class="t13">输入串：两个占位符 + 原问题</text>
+  <text x="540" y="28" class="t12">两个占位符是 tokenizer 新增的 special token</text>
+
+  <rect x="24" y="54" width="132" height="30" rx="6" class="tok-i"/>
+  <text x="90" y="73" class="n12 ctr">[INST_PER_TOKEN]</text>
+  <text x="90" y="48" class="s11 ctr">位置 1 → I</text>
+
+  <rect x="162" y="54" width="124" height="30" rx="6" class="tok-p"/>
+  <text x="224" y="73" class="n12 ctr">[SPC_PER_TOKEN]</text>
+  <text x="224" y="48" class="s11 ctr">位置 2 → P</text>
+
+  <rect x="292" y="54" width="50" height="30" rx="6" class="tok-q"/>
+  <text x="317" y="73" class="n12 ctr">改写</text>
+  <rect x="348" y="54" width="34" height="30" rx="6" class="tok-q"/>
+  <text x="365" y="73" class="n12 ctr">这</text>
+  <rect x="388" y="54" width="34" height="30" rx="6" class="tok-q"/>
+  <text x="405" y="73" class="n12 ctr">条</text>
+  <rect x="428" y="54" width="50" height="30" rx="6" class="tok-q"/>
+  <text x="453" y="73" class="n12 ctr">推文</text>
+  <rect x="484" y="54" width="40" height="30" rx="6" class="tok"/>
+  <text x="504" y="73" class="n12 ctr">…</text>
+
+  <text x="540" y="58" class="s11">[INST_PER_TOKEN] → id = vocab − 2</text>
+  <text x="540" y="75" class="s11">[SPC_PER_TOKEN] → id = vocab − 1</text>
+  <text x="540" y="94" class="s11">只有这两个位置的嵌入会被覆盖</text>
+
+  <!-- arrows chips -> embedding row -->
+  <path d="M90 84 V108" class="ln"/>
+  <path d="M224 84 V108" class="ln"/>
+  <path d="M317 84 V108" class="ln2"/>
+  <path d="M365 84 V108" class="ln2"/>
+  <path d="M405 84 V108" class="ln2"/>
+  <path d="M453 84 V108" class="ln2"/>
+  <path d="M504 84 V108" class="ln2"/>
+
+  <!-- ============ embedding row ============ -->
+  <rect x="24" y="112" width="132" height="30" rx="4" class="emb-i"/>
+  <text x="90" y="131" class="s12 ctr" fill="#8A3B4E">e_inst（查表值）</text>
+  <rect x="162" y="112" width="124" height="30" rx="4" class="emb-p"/>
+  <text x="224" y="131" class="s12 ctr" fill="#7A4E12">e_spc（查表值）</text>
+  <rect x="292" y="112" width="50" height="30" rx="4" class="emb"/>
+  <rect x="348" y="112" width="34" height="30" rx="4" class="emb"/>
+  <rect x="388" y="112" width="34" height="30" rx="4" class="emb"/>
+  <rect x="428" y="112" width="50" height="30" rx="4" class="emb"/>
+  <rect x="484" y="112" width="40" height="30" rx="4" class="emb"/>
+  <text x="540" y="126" class="s11">T5 词嵌入查表：每个 token 一行 4096 维</text>
+  <text x="540" y="143" class="s11">普通 token 的嵌入原样保留（蓝色）</text>
+  <text x="176" y="160" class="s11">这两个位置的值接下来被整行替换</text>
+
+  <!-- ============ overwrite cards ============ -->
+  <path d="M90 190 V146" class="ln"/>
+  <path d="M520 190 V172 H224 V146" class="ln"/>
+
+  <rect x="24" y="190" width="386" height="104" rx="8" class="tr"/>
+  <text x="38" y="212" class="t12">位置 1 ← 指令向量 I（可训练，同一任务共享）</text>
+  <text x="38" y="234" class="n12">inst_token：768 维可训练参数，随机初始化</text>
+  <text x="38" y="254" class="n12">→ align_mlp_inst：Linear 768→4096 → GELU → Linear 4096→4096</text>
+  <text x="38" y="274" class="n12">→ ÷ 7.0 × 539.9738 → inst_embs</text>
+
+  <rect x="430" y="190" width="426" height="104" rx="8" class="tr2"/>
+  <text x="444" y="212" class="t12">位置 2 ← 个人向量 P（每个用户 × 每个输入 1 个）</text>
+  <text x="444" y="234" class="n12">P = Σ w · Proj(h)：上一节算好的 4096 维向量</text>
+  <text x="444" y="254" class="n12">→ × 539.9738 → profile_embs</text>
+  <text x="444" y="274" class="s11">两个缩放常数论文正文没写，代码里写死（对齐 T5 词嵌入量级）</text>
+
+  <!-- ============ frozen LLM ============ -->
+  <path d="M215 294 V324" class="ln"/>
+  <path d="M640 294 V324" class="ln"/>
+
+  <rect x="24" y="328" width="832" height="62" rx="8" class="gr"/>
+  <text x="440" y="354" class="t13 ctr">冻结 Flan-T5-XXL（11B）：编码器读入 [I, P, x] → 解码器逐 token 生成 y</text>
+  <text x="440" y="374" class="s11 ctr">T5 参数一个都不动；不管历史多长，进入 T5 的新位置永远只有 2 个</text>
+
+  <!-- ============ code strip ============ -->
+  <text x="24" y="410" class="s11">对应代码（code/ModelForPer.py · PersonalLLM.forward）：</text>
+  <rect x="24" y="418" width="832" height="46" rx="5" class="code"/>
+  <text x="36" y="437" class="mono" font-size="11">input_embs[llm_input_ids == self.llm_model.vocab_size-1] = profile_embs.view(-1, self.llm_emb_size)  # P</text>
+  <text x="36" y="455" class="mono" font-size="11">input_embs[llm_input_ids == self.llm_model.vocab_size-2] = inst_embs  # I</text>
+</svg>
