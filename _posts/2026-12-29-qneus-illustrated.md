@@ -214,7 +214,7 @@ $\rho=0.6$、$K=4$。掩码内的 neuron 用 $c_{l,j}=1+\alpha \sigma(g_{l,j})$ 
 
 $R^{(k)}=R_{\mathrm{correct}}^{(k)}+\lambda_m R_{\mathrm{margin}}^{(k)}-\lambda_s R_{\mathrm{strength}}^{(k)}$
 
-$R_{\mathrm{margin}}^{(k)}=\log \pi_\phi^{(k)}(y \mid q)-\max_{a' \neq y}\log \pi_\phi^{(k)}(a' \mid q)$
+$R_{\mathrm{margin}}^{(k)}=\log \pi_\phi^{(k)}(y \mid q)-\max_{a^{\prime} \neq y}\log \pi_\phi^{(k)}(a^{\prime} \mid q)$
 
 $R_{\mathrm{strength}}^{(k)}=\frac{1}{\lvert V^{(k)} \rvert}\sum_{l \in V^{(k)}}\frac{1}{\lvert M_l^{(k)} \rvert}\sum_{j \in M_l^{(k)}}\left(c_{l,j}^{(k)}-1\right)^2$
 
