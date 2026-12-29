@@ -430,7 +430,7 @@ python -m qneus.evaluations.evaluate mmlu-pro \
 
 只在 MMLU-Pro 上训练，直接测 7 个目标基准。下表是相对 Base 的 Accuracy 变化（pp）：
 
-| 模型 | MMLU-Pro | GPQA-M | GPQA-D | SuperGPQA | LiveBench | AGIEval | GSM8K | ARC-C |
+| 模型 | MMLU-Pro | GPQA-M | GPQA-D | Super<br>GPQA | Live<br>Bench | AGIEval | GSM8K | ARC-C |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Qwen2.5-3B | +6.94 | +2.91 | +4.55 | +0.13 | −0.48 | +0.31 | −2.27 | +0.17 |
 | Qwen3-4B | +1.07 | 0.00 | +2.53 | +1.30 | −0.26 | −0.63 | +0.30 | −0.60 |
@@ -450,7 +450,7 @@ python -m qneus.evaluations.evaluate mmlu-pro \
 
 ### 6.4 和 GRPO 比：换数据集时更稳（Table 4）
 
-| 方法 | MMLU-Pro | GPQA-M | GPQA-D | SuperGPQA | LiveBench | AGIEval | GSM8K | ARC-C |
+| 方法 | MMLU-Pro | GPQA-M | GPQA-D | Super<br>GPQA | Live<br>Bench | AGIEval | GSM8K | ARC-C |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Base | 44.20 | 36.16 | 33.84 | 28.43 | 51.33 | 59.65 | 92.65 | 90.96 |
 | GRPO（LoRA） | 48.33 | 35.71 | 33.84 | 30.77 | 51.36 | 60.07 | 93.18 | 91.21 |
