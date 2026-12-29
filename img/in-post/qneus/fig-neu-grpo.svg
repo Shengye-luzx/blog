@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 560" width="880" height="560">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .box{fill:#fff;stroke:#BFBFBF;stroke-width:1.2}
+      .wb{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.4}
+      .gb{fill:#EAF6EC;stroke:#7FAF86;stroke-width:1.4}
+      .yb{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.4}
+      .pb{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.4}
+      .cb{fill:#E8F2FC;stroke:#9FC2E0;stroke-width:1.2}
+      .mb{fill:#EAF6EC;stroke:#9CC9A4;stroke-width:1.2}
+      .sb{fill:#FCEEF1;stroke:#D9A0AE;stroke-width:1.2}
+      .cell{stroke:#BBB;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="880" height="560" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">训练时：Neu-GRPO 只优化 Gate——同一道题采样 4 种「神经元子集」，谁的 reward 高就学谁</text>
+
+  <!-- ============ stage 1 ============ -->
+  <circle cx="32" cy="58" r="11" fill="#C98A2E"/>
+  <text x="32" y="63" class="n12 ctr" fill="#fff">1</text>
+  <text x="50" y="63" class="t12">学科候选神经元空间 S_{c,l}（学科标签只在训练时用）</text>
+
+  <rect x="24" y="74" width="176" height="52" rx="6" class="box"/>
+  <text x="112" y="95" class="n11 ctr">该学科 c 的训练题</text>
+  <text x="112" y="113" class="s11 ctr">（batch 内同科，batch = 1）</text>
+  <line x1="200" y1="100" x2="220" y2="100" class="ln"/>
+
+  <rect x="222" y="74" width="206" height="52" rx="6" class="wb"/>
+  <text x="325" y="95" class="n11 ctr">冻结 LLM 前向（无干预）</text>
+  <text x="325" y="113" class="s11 ctr">各层取最后 token 的 down_proj 输入</text>
+  <line x1="428" y1="100" x2="448" y2="100" class="ln"/>
+
+  <rect x="450" y="74" width="150" height="52" rx="6" class="box"/>
+  <text x="525" y="95" class="n11 ctr">按题求平均</text>
+  <text x="525" y="113" class="s11 ctr">h̄_{c,l,j}（逐层逐维）</text>
+  <line x1="600" y1="100" x2="620" y2="100" class="ln"/>
+
+  <rect x="622" y="74" width="234" height="52" rx="6" class="gb"/>
+  <text x="739" y="95" class="n11 ctr">S_{c,l} = { j | h̄_{c,l,j} &gt; τ }，τ = 0.1</text>
+  <text x="739" y="113" class="s11 ctr">每层一个「高激活神经元」候选集</text>
+
+  <!-- ============ stage 2 ============ -->
+  <circle cx="32" cy="150" r="11" fill="#C98A2E"/>
+  <text x="32" y="155" class="n12 ctr" fill="#fff">2</text>
+  <text x="50" y="155" class="t12">对同一道题采 4 个低重叠掩码 M^(1..4)，各做一次前向（rollout）</text>
+
+  <rect x="24" y="164" width="408" height="142" rx="8" fill="#F7FAF7" stroke="#CFE0CF"/>
+  <text x="36" y="182" class="s11">示例某一层 l：|S| = 10，ρ = 60% → 每次抽 6 个</text>
+  <text x="36" y="205" class="n11">S</text>
+  <rect x="76" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="110" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="144" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="178" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="212" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="246" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="280" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="314" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="348" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+  <rect x="382" y="192" width="30" height="16" fill="#CBE7CC" class="cell"/>
+
+  <text x="36" y="233" class="n11">M(1)</text>
+  <text x="36" y="255" class="n11">M(2)</text>
+  <text x="36" y="277" class="n11">M(3)</text>
+  <text x="36" y="299" class="n11">M(4)</text>
+
+  <!-- M1: cells 1-6 blue -->
+  <rect x="76" y="220" width="30" height="15" fill="#7FB2E5" class="cell"/>
+  <rect x="110" y="220" width="30" height="15" fill="#7FB2E5" class="cell"/>
+  <rect x="144" y="220" width="30" height="15" fill="#7FB2E5" class="cell"/>
+  <rect x="178" y="220" width="30" height="15" fill="#7FB2E5" class="cell"/>
+  <rect x="212" y="220" width="30" height="15" fill="#7FB2E5" class="cell"/>
+  <rect x="246" y="220" width="30" height="15" fill="#7FB2E5" class="cell"/>
+  <rect x="280" y="220" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="314" y="220" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="348" y="220" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="382" y="220" width="30" height="15" fill="#EEE" class="cell"/>
+
+  <!-- M2: cells 7-10 + resample 1-2 orange -->
+  <rect x="76" y="242" width="30" height="15" fill="#F0C08A" class="cell"/>
+  <rect x="110" y="242" width="30" height="15" fill="#F0C08A" class="cell"/>
+  <rect x="144" y="242" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="178" y="242" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="212" y="242" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="246" y="242" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="280" y="242" width="30" height="15" fill="#F0A45C" class="cell"/>
+  <rect x="314" y="242" width="30" height="15" fill="#F0A45C" class="cell"/>
+  <rect x="348" y="242" width="30" height="15" fill="#F0A45C" class="cell"/>
+  <rect x="382" y="242" width="30" height="15" fill="#F0A45C" class="cell"/>
+
+  <!-- M3: cells 3-8 green -->
+  <rect x="76" y="264" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="110" y="264" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="144" y="264" width="30" height="15" fill="#8CC79A" class="cell"/>
+  <rect x="178" y="264" width="30" height="15" fill="#8CC79A" class="cell"/>
+  <rect x="212" y="264" width="30" height="15" fill="#8CC79A" class="cell"/>
+  <rect x="246" y="264" width="30" height="15" fill="#8CC79A" class="cell"/>
+  <rect x="280" y="264" width="30" height="15" fill="#8CC79A" class="cell"/>
+  <rect x="314" y="264" width="30" height="15" fill="#8CC79A" class="cell"/>
+  <rect x="348" y="264" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="382" y="264" width="30" height="15" fill="#EEE" class="cell"/>
+
+  <!-- M4: cells 9,10,1,2,3,4 purple -->
+  <rect x="76" y="286" width="30" height="15" fill="#B58FD8" class="cell"/>
+  <rect x="110" y="286" width="30" height="15" fill="#B58FD8" class="cell"/>
+  <rect x="144" y="286" width="30" height="15" fill="#B58FD8" class="cell"/>
+  <rect x="178" y="286" width="30" height="15" fill="#B58FD8" class="cell"/>
+  <rect x="212" y="286" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="246" y="286" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="280" y="286" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="314" y="286" width="30" height="15" fill="#EEE" class="cell"/>
+  <rect x="348" y="286" width="30" height="15" fill="#B58FD8" class="cell"/>
+  <rect x="382" y="286" width="30" height="15" fill="#B58FD8" class="cell"/>
+
+  <path d="M 426 252 L 444 252" class="ln"/>
+
+  <rect x="448" y="164" width="408" height="142" rx="8" class="yb"/>
+  <text x="460" y="184" class="t12">一次前向就是一个 rollout（不生成整段推理）</text>
+  <text x="460" y="206" class="n11">· 只前向一次，读最后一个位置的 logits</text>
+  <text x="460" y="226" class="n11">· 只保留选项字母 token（" A" … " J"）的 logits</text>
+  <text x="460" y="246" class="n11">· 按 softmax 采样一个选项 a(k) —— 这是 rollout 的「动作」</text>
+  <text x="460" y="266" class="n11">· 同时记下本次各层的系数 c(k)，供强度惩罚使用</text>
+  <text x="460" y="292" class="s11">K = 4 次前向共享同一道题，只是掩码不同</text>
+
+  <!-- ============ stage 3 ============ -->
+  <circle cx="32" cy="330" r="11" fill="#C98A2E"/>
+  <text x="32" y="335" class="n12 ctr" fill="#fff">3</text>
+  <text x="50" y="335" class="t12">三类奖励合成 R^(k)（只当「分数」，不进梯度）</text>
+
+  <rect x="24" y="344" width="262" height="64" rx="6" class="cb"/>
+  <text x="155" y="363" class="t12 ctr">正确性 R_correct</text>
+  <text x="155" y="384" class="n11 ctr mono">1[ a(k) = y ]</text>
+  <text x="155" y="400" class="s11 ctr">采样到的选项是否正确（0 / 1）</text>
+
+  <rect x="300" y="344" width="262" height="64" rx="6" class="mb"/>
+  <text x="431" y="363" class="t12 ctr">边际 R_margin</text>
+  <text x="431" y="384" class="n11 ctr">log π(y|q) − max_{a′≠y} log π(a′|q)</text>
+  <text x="431" y="400" class="s11 ctr">对正确项的偏好比最强干扰项高多少</text>
+
+  <rect x="576" y="344" width="262" height="64" rx="6" class="sb"/>
+  <text x="707" y="363" class="t12 ctr">强度 R_strength</text>
+  <text x="707" y="384" class="n11 ctr">mean (c − 1)²（仅掩码内神经元）</text>
+  <text x="707" y="400" class="s11 ctr">放大得越猛越扣分：λ_s = 0.1</text>
+
+  <text x="440" y="430" class="t12 ctr">R(k) = R_correct + 1.0 · R_margin − 0.1 · R_strength（论文式 9–11）</text>
+
+  <!-- ============ stage 4 ============ -->
+  <circle cx="32" cy="456" r="11" fill="#C98A2E"/>
+  <text x="32" y="461" class="n12 ctr" fill="#fff">4</text>
+  <text x="50" y="461" class="t12">组内归一化 → 策略梯度只回传到 Gate</text>
+
+  <rect x="24" y="470" width="300" height="48" rx="6" class="box"/>
+  <text x="174" y="489" class="n11 ctr mono">A(k) = (R(k) − mean₄) / std₄</text>
+  <text x="174" y="505" class="s11 ctr">只比同一题 4 种干预的相对好坏</text>
+  <line x1="324" y1="494" x2="334" y2="494" class="ln"/>
+
+  <rect x="336" y="470" width="290" height="48" rx="6" class="box"/>
+  <text x="481" y="489" class="n11 ctr mono">loss = − mean_k A(k) · log π(k)(a(k)|q)</text>
+  <text x="481" y="505" class="s11 ctr">A(k) 为正：把这种掩码下的动作概率往上推</text>
+  <line x1="626" y1="494" x2="636" y2="494" class="ln"/>
+
+  <rect x="638" y="470" width="218" height="48" rx="6" class="pb"/>
+  <text x="747" y="489" class="t12 ctr">只更新 Gate</text>
+  <text x="747" y="505" class="s11 ctr">LLM 冻结 · Adam 1e-4 · 3 epochs</text>
+
+  <text x="20" y="546" class="s11">注：π 只定义在选项字母上（先对选项 logits 做 softmax），所以一个 rollout 只需一次前向，而不是逐 token 解码。</text>
+</svg>

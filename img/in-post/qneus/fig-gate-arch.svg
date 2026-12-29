@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#999"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .end{text-anchor:end}
+      .frozen{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.5}
+      .chip{fill:#DCE8FB;stroke:#6E9BE0;stroke-width:1.1}
+      .gate{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.6}
+      .gbox{fill:#fff;stroke:#D98A9B;stroke-width:1.2}
+      .ybox{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.6}
+      .ylo{fill:#FFE9A8;stroke:#D4A93F;stroke-width:1.3}
+      .q{fill:#F2F2F2;stroke:#AAAAAA;stroke-width:1.3}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .ln2{stroke:#999;stroke-width:1.3;fill:none;marker-end:url(#arw2)}
+      .vb{stroke:#999;stroke-width:1.4}
+    </style>
+  </defs>
+
+  <rect width="880" height="500" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">推理时：所有层共用一个可训练的 Query-Adaptive Gate（α = 0.7）</text>
+  <text x="20" y="46" class="s11">只调制「最后一个位置」的 FFN 中间激活 h_l：只放大、不抑制，每个神经元系数 c_l,j ∈ [1, 1.7]</text>
+
+  <!-- ============ query + frozen LLM ============ -->
+  <rect x="20" y="150" width="102" height="54" rx="8" class="q"/>
+  <text x="71" y="172" class="n12 ctr">当前 Query</text>
+  <text x="71" y="190" class="s11 ctr">（单条 prompt）</text>
+  <line x1="122" y1="177" x2="146" y2="177" class="ln"/>
+
+  <rect x="150" y="76" width="250" height="250" rx="10" class="frozen"/>
+  <text x="162" y="98" class="t12">Transformer / LLM（冻结）</text>
+  <rect x="162" y="106" width="226" height="24" rx="5" class="chip"/>
+  <text x="275" y="122" class="n11 ctr">Layer 1</text>
+  <text x="275" y="144" class="s11 ctr">⋮</text>
+  <rect x="162" y="150" width="226" height="24" rx="5" class="chip"/>
+  <text x="275" y="166" class="n11 ctr">Layer l</text>
+  <rect x="162" y="180" width="226" height="44" rx="6" class="ylo"/>
+  <text x="275" y="197" class="n11 ctr mono">h_l = SiLU(W_gate x_l) ⊙ (W_up x_l)</text>
+  <text x="275" y="214" class="s11 ctr">down_proj 的输入 · d_ff 维 = d_ff 个神经元</text>
+  <text x="275" y="240" class="s11 ctr">⋮</text>
+  <rect x="162" y="246" width="226" height="24" rx="5" class="chip"/>
+  <text x="275" y="262" class="n11 ctr">Layer L</text>
+  <text x="275" y="288" class="n11 ctr mono">y_l = W_l^down (c_l ⊙ h_l)</text>
+  <text x="275" y="306" class="s11 ctr">原 down_proj 及其余权重全部不动</text>
+
+  <!-- ============ gate ============ -->
+  <path d="M 388 202 L 414 202 L 414 136 L 438 136" class="ln"/>
+
+  <rect x="432" y="76" width="224" height="250" rx="10" class="gate"/>
+  <text x="444" y="98" class="t12">Query-Adaptive Gate（可训练）</text>
+  <text x="444" y="114" class="s11">L 层共享同一套权重，仅 e_l 不同</text>
+
+  <rect x="440" y="124" width="208" height="24" rx="5" class="gbox"/>
+  <text x="544" y="140" class="n11 ctr">LayerNorm(h_l) → h̃_l</text>
+  <rect x="440" y="156" width="208" height="24" rx="5" class="gbox"/>
+  <text x="544" y="172" class="n11 ctr">拼接层嵌入 e_l = Embedding(layer_id)</text>
+  <rect x="440" y="188" width="208" height="24" rx="5" class="gbox"/>
+  <text x="544" y="204" class="n11 ctr mono">z_l = [ h̃_l ; e_l ]  (d_ff + 32 维)</text>
+  <rect x="440" y="220" width="208" height="24" rx="5" class="gbox"/>
+  <text x="544" y="236" class="n11 ctr">fc1: Linear(d_ff+32 → 2048) + SiLU</text>
+  <rect x="440" y="252" width="208" height="24" rx="5" class="gbox"/>
+  <text x="544" y="268" class="n11 ctr">fc2: Linear(2048 → d_ff) → g_l</text>
+  <rect x="440" y="284" width="208" height="30" rx="5" class="ylo"/>
+  <text x="544" y="303" class="t12 ctr">c_l = 1 + 0.7 · σ(g_l)</text>
+  <line x1="544" y1="148" x2="544" y2="156" class="vb"/>
+  <line x1="544" y1="180" x2="544" y2="188" class="vb"/>
+  <line x1="544" y1="212" x2="544" y2="220" class="vb"/>
+  <line x1="544" y1="244" x2="544" y2="252" class="vb"/>
+  <line x1="544" y1="276" x2="544" y2="284" class="vb"/>
+
+  <!-- ============ modulation ============ -->
+  <line x1="648" y1="299" x2="674" y2="299" class="ln"/>
+
+  <rect x="676" y="76" width="184" height="250" rx="10" class="ybox"/>
+  <text x="768" y="98" class="t12 ctr">逐神经元放大</text>
+  <line x1="690" y1="147" x2="846" y2="147" stroke="#C98A2E" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="852" y="143" class="s11 end">1.7</text>
+  <line x1="690" y1="210" x2="846" y2="210" stroke="#AAA" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="852" y="206" class="s11 end">1.0</text>
+  <line x1="690" y1="240" x2="840" y2="240" stroke="#555" stroke-width="1.4"/>
+  <rect x="696" y="156" width="12" height="84" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <rect x="714" y="210" width="12" height="30" rx="2" fill="#D9D9D9" stroke="#AAA"/>
+  <rect x="732" y="185" width="12" height="55" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <rect x="750" y="163" width="12" height="77" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <rect x="768" y="201" width="12" height="39" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <rect x="786" y="176" width="12" height="64" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <rect x="804" y="208" width="12" height="32" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <rect x="822" y="160" width="12" height="80" rx="2" fill="#E9A23B" stroke="#B87A1E"/>
+  <text x="768" y="262" class="n11 ctr">c_l,j ∈ [1, 1.7]：每神经元一个系数</text>
+  <text x="768" y="284" class="t12 ctr mono">ĥ_l = c_l ⊙ h_l</text>
+  <text x="768" y="302" class="s11 ctr">只放大、不抑制</text>
+
+  <!-- ============ return arrow ============ -->
+  <path d="M 768 326 L 768 356 L 275 356 L 275 330" class="ln"/>
+  <rect x="446" y="344" width="206" height="16" fill="#fff"/>
+  <text x="549" y="356" class="s11 ctr">ĥ_l 送回该层 down_proj（替换原 h_l）</text>
+
+  <!-- ============ shared across layers ============ -->
+  <rect x="20" y="380" width="840" height="108" rx="10" fill="#FAFAFA" stroke="#DDD"/>
+  <text x="36" y="402" class="t12">L 层共享同一个 Gate：层与层只差一个 32 维层嵌入 e_l</text>
+
+  <rect x="36" y="426" width="104" height="28" rx="5" class="chip"/>
+  <text x="88" y="444" class="n11 ctr">Layer 1 的 h_1</text>
+  <rect x="154" y="426" width="104" height="28" rx="5" class="chip"/>
+  <text x="206" y="444" class="n11 ctr">Layer 2 的 h_2</text>
+  <rect x="272" y="426" width="104" height="28" rx="5" class="chip"/>
+  <text x="324" y="444" class="n11 ctr">Layer L 的 h_L</text>
+  <text x="392" y="444" class="s11 ctr">⋯</text>
+
+  <line x1="88" y1="426" x2="88" y2="414" stroke="#999" stroke-width="1.3"/>
+  <line x1="206" y1="426" x2="206" y2="414" stroke="#999" stroke-width="1.3"/>
+  <line x1="324" y1="426" x2="324" y2="414" stroke="#999" stroke-width="1.3"/>
+  <line x1="88" y1="414" x2="495" y2="414" stroke="#999" stroke-width="1.3"/>
+  <line x1="495" y1="414" x2="495" y2="422" class="ln2"/>
+
+  <rect x="420" y="424" width="150" height="40" rx="6" class="ylo"/>
+  <text x="495" y="442" class="n11 ctr">共享 Gate（可训练）</text>
+  <text x="495" y="457" class="s11 ctr">同一套 fc1 / fc2</text>
+  <line x1="570" y1="444" x2="610" y2="444" class="ln"/>
+  <rect x="612" y="424" width="234" height="40" rx="6" fill="#FDEFF1" stroke="#D98A9B" stroke-width="1.4"/>
+  <text x="729" y="442" class="n11 ctr">每层各得一份 c_l = 1 + 0.7 · σ(g_l)</text>
+  <text x="729" y="457" class="s11 ctr">随该层激活 h_l 与层嵌入 e_l 变化</text>
+
+  <text x="36" y="480" class="s11">推理不需要 subject / task 标签：喂进 Gate 的只有当前 query 自己的激活。</text>
+</svg>
