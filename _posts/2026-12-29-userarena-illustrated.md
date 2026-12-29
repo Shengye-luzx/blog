@@ -246,9 +246,9 @@ $VA_{m} = \frac{1}{N_{m}} \sum_{j=1}^{N_{m}} V_{m,j}$
 
 **L1 · 局部行为（式 12–16，仅 Replay）**：Macro-F1 按动作类型算精确率、召回率、F1，再对 $C$（真实类型与有效预测类型的并集）等权平均；无效预测按空预测算。Acc 先去掉四类滚动动作（`scroll_down`、`scroll_up`、`ipv_scroll_down`、`ipv_scroll_up`），再对剩下动作类型算**严格命中率**，等权平均：点击要比对商品 ID（缺 ID 才比精确标题），点评论要比对 review 序号。
 
-$Precision_{c} = \frac{TP_{c}}{TP_{c} + FP_{c}}, \quad Recall_{c} = \frac{TP_{c}}{TP_{c} + FN_{c}}, \quad F1_{c} = \frac{2 Precision_{c} Recall_{c}}{Precision_{c} + Recall_{c}}$
+$Precision_{c} = \frac{TP_{c}}{TP_{c} + FP_{c}}, \quad Recall_{c} = \frac{TP_{c}}{TP_{c} + FN_{c}}, \quad F1^{(c)} = \frac{2 Precision_{c} Recall_{c}}{Precision_{c} + Recall_{c}}$
 
-$F1 = \frac{1}{\lvert C \rvert} \sum_{c \in C} F1_{c}$
+$F1 = \frac{1}{\lvert C \rvert} \sum_{c \in C} F1^{(c)}$
 
 $\mathrm{Acc} = \frac{1}{\lvert C_{NS} \rvert} \sum_{c \in C_{NS}} \frac{h_{c}}{n_{c}}$
 
