@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .box{fill:#fff;stroke:#BFBFBF;stroke-width:1.2}
+      .wb{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.4}
+      .gb{fill:#EAF6EC;stroke:#7FAF86;stroke-width:1.4}
+      .yb{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.4}
+      .pb{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.4}
+      .cb{fill:#E8F2FC;stroke:#9FC2E0;stroke-width:1.2}
+      .mb{fill:#EAF6EC;stroke:#9CC9A4;stroke-width:1.2}
+      .sb{fill:#FCEEF1;stroke:#D9A0AE;stroke-width:1.2}
+      .panel{fill:#FBFCFF;stroke:#DCE3EE;stroke-width:1.2}
+    </style>
+  </defs>
+
+  <rect width="880" height="420" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">两种计分模式与五层指标（共 10 项，不合成总分）</text>
+  <text x="20" y="44" class="s11">同一套离线环境、同一套 13 个动作：Replay 考「站在真人走过的状态上能否预测下一步」，Rollout 考「自己走下去有多像真人」</text>
+
+  <!-- ============ left: Replay ============ -->
+  <rect x="20" y="56" width="412" height="330" rx="8" class="panel"/>
+  <text x="32" y="78" class="t12">Replay：站在记录状态上，只问下一步</text>
+  <text x="32" y="95" class="s11">每一步都由日志重建状态 x_t（截图 + 元素 + 历史），单步独立计分</text>
+
+  <rect x="32" y="104" width="100" height="40" rx="6" class="box"/>
+  <text x="82" y="121" class="n11 ctr">日志状态 x_t</text>
+  <text x="82" y="137" class="s11 ctr">截图 · 元素 · 历史</text>
+  <line x1="134" y1="124" x2="150" y2="124" class="ln"/>
+  <rect x="152" y="104" width="84" height="40" rx="6" class="wb"/>
+  <text x="194" y="121" class="n11 ctr">π_θ 输出</text>
+  <text x="194" y="137" class="s11 ctr">JSON 动作+理由</text>
+  <line x1="238" y1="124" x2="254" y2="124" class="ln"/>
+  <rect x="256" y="104" width="164" height="40" rx="6" class="yb"/>
+  <text x="338" y="121" class="n11 ctr">按当前状态校验</text>
+  <text x="338" y="137" class="s11 ctr">能解析 · 合法 · 目标可定位</text>
+  <text x="32" y="160" class="s11">三关全过 → 有效；任一不过 → 该步系数记 0，但仍留在分母里</text>
+
+  <rect x="32" y="170" width="122" height="92" rx="6" class="wb"/>
+  <text x="93" y="188" class="t12 ctr">L0 · RVA</text>
+  <text x="93" y="206" class="n11 ctr">有效输出占比</text>
+  <text x="93" y="222" class="s11 ctr">= 有效 / 全部输出</text>
+  <text x="93" y="238" class="s11 ctr">无效输出仍进分母</text>
+  <text x="93" y="254" class="s11 ctr">Replay 专属</text>
+
+  <rect x="165" y="170" width="122" height="92" rx="6" class="wb"/>
+  <text x="226" y="188" class="t12 ctr">L1 · Macro-F1</text>
+  <text x="226" y="206" class="n11 ctr">动作类型宏 F1</text>
+  <text x="226" y="222" class="s11 ctr">13 类等权平均</text>
+  <text x="226" y="238" class="s11 ctr">C = 真实 ∪ 有效预测</text>
+  <text x="226" y="254" class="s11 ctr">无效预测视为空预测</text>
+
+  <rect x="298" y="170" width="122" height="92" rx="6" class="wb"/>
+  <text x="359" y="188" class="t12 ctr">L1 · Acc</text>
+  <text x="359" y="206" class="n11 ctr">去滚动后的严格命中</text>
+  <text x="359" y="222" class="s11 ctr">剔除 4 类滚动动作</text>
+  <text x="359" y="238" class="s11 ctr">点击比 item ID</text>
+  <text x="359" y="254" class="s11 ctr">评论比 review 序号</text>
+
+  <text x="32" y="286" class="s11">例（3 步，真值均为点 A）：预测 点 A / 点 B / 不可见 X</text>
+  <text x="32" y="302" class="s11">→ RVA 0.667 · F1 0.800 · Acc 0.333（B 目标错，X 无效）</text>
+  <text x="32" y="332" class="s11">Replay 不回写环境：观察与历史都取自日志；生成用 greedy</text>
+  <text x="32" y="350" class="s11">只考局部决策像不像，不考一步走错之后会怎样</text>
+
+  <!-- ============ right: Rollout ============ -->
+  <rect x="448" y="56" width="412" height="330" rx="8" class="panel"/>
+  <text x="460" y="78" class="t12">Rollout：模型自己走，直到结束或截断</text>
+  <text x="460" y="95" class="s11">从初始状态出发，之后只靠环境接受的动作推进（每步至多 1 屏）</text>
+
+  <rect x="460" y="104" width="82" height="40" rx="6" class="box"/>
+  <text x="501" y="121" class="n11 ctr">当前观察</text>
+  <text x="501" y="137" class="s11 ctr">截图 + 元素</text>
+  <line x1="542" y1="124" x2="558" y2="124" class="ln"/>
+  <rect x="560" y="104" width="82" height="40" rx="6" class="wb"/>
+  <text x="601" y="121" class="n11 ctr">模型输出</text>
+  <text x="601" y="137" class="s11 ctr">JSON 动作</text>
+  <line x1="642" y1="124" x2="658" y2="124" class="ln"/>
+  <rect x="660" y="104" width="178" height="40" rx="6" class="yb"/>
+  <text x="749" y="121" class="n11 ctr">环境执行</text>
+  <text x="749" y="137" class="s11 ctr">无效给反馈重试，不计步</text>
+  <path d="M 749 144 L 749 156 L 501 156 L 501 147" class="ln"/>
+  <text x="625" y="172" class="s11 ctr">回环直到 end，或到上限（single 31 / cross 42 步）→ 截断</text>
+
+  <rect x="460" y="182" width="130" height="46" rx="6" class="wb"/>
+  <text x="525" y="200" class="t12 ctr">L0 · OVA</text>
+  <text x="525" y="217" class="s11 ctr">整条轨迹有效输出占比</text>
+
+  <rect x="601" y="182" width="134" height="46" rx="6" class="gb"/>
+  <text x="668" y="200" class="t12 ctr">L2 · DM-JSD</text>
+  <text x="668" y="217" class="s11 ctr">首个关键决定分布 JSD</text>
+
+  <rect x="746" y="182" width="104" height="46" rx="6" class="gb"/>
+  <text x="798" y="200" class="t12 ctr">L2 · TE</text>
+  <text x="798" y="217" class="s11 ctr">平均执行动作数之差</text>
+
+  <rect x="460" y="234" width="390" height="46" rx="6" class="mb"/>
+  <text x="655" y="251" class="t12 ctr">L3 · PF：组内行为签名相似度</text>
+  <text x="655" y="268" class="s11 ctr">3 套分层方案 × 8 块签名；组内两边各 ≥ 30 会话才计，等权平均</text>
+
+  <rect x="460" y="286" width="130" height="46" rx="6" class="sb"/>
+  <text x="525" y="304" class="t12 ctr">L4 · ΔCTR</text>
+  <text x="525" y="321" class="s11 ctr">|点击 / 推荐页动作| 差</text>
+
+  <rect x="601" y="286" width="134" height="46" rx="6" class="sb"/>
+  <text x="668" y="304" class="t12 ctr">L4 · ΔACR</text>
+  <text x="668" y="321" class="s11 ctr">|加购 / 点击| 差</text>
+
+  <rect x="746" y="286" width="104" height="46" rx="6" class="sb"/>
+  <text x="798" y="304" class="t12 ctr">L4 · T-JSD</text>
+  <text x="798" y="321" class="s11 ctr">四类结局分布 JSD</text>
+
+  <text x="460" y="350" class="s11">结局优先级：purchase &gt; truncated &gt; cart_only &gt; browse_only</text>
+  <text x="460" y="366" class="s11">到 31 / 42 步没 end 的轨迹按已执行长度计入；不把参考日志当输入</text>
+
+  <text x="20" y="408" class="s11">口径见正文第 5 节（对应原论文附录 A.3，式 11–24）；代码在 evaluation/metrics/l1.py–l4.py。</text>
+</svg>

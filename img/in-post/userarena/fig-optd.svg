@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 616" width="880" height="616">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .box{fill:#fff;stroke:#BFBFBF;stroke-width:1.2}
+      .wb{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.4}
+      .gb{fill:#EAF6EC;stroke:#7FAF86;stroke-width:1.4}
+      .yb{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.4}
+      .pb{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.4}
+      .cb{fill:#E8F2FC;stroke:#9FC2E0;stroke-width:1.2}
+      .mb{fill:#EAF6EC;stroke:#9CC9A4;stroke-width:1.2}
+      .sb{fill:#FCEEF1;stroke:#D9A0AE;stroke-width:1.2}
+      .panel{fill:#FBFCFF;stroke:#DCE3EE;stroke-width:1.2}
+    </style>
+  </defs>
+
+  <rect width="880" height="616" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">OPTD：学生自己写前缀，两个冻结教师在同一前缀上给分布，信任域限制意图能走多远</text>
+  <text x="20" y="44" class="s11">原论文式 (1)–(10)；训练只更新学生 π_θ，教师 Φ 冻结、梯度不回传；z_u 与 λ 都不进学生输入</text>
+
+  <!-- ============ stage 1 ============ -->
+  <rect x="20" y="56" width="840" height="74" rx="8" class="panel"/>
+  <circle cx="38" cy="74" r="11" fill="#C98A2E"/>
+  <text x="38" y="79" class="n12 ctr" fill="#fff">1</text>
+  <text x="58" y="79" class="t12">学生自生成：从真实状态 x_t 出发，当前策略 π_θ 采一整条响应 ỹ_t（式 1）</text>
+
+  <rect x="32" y="90" width="250" height="32" rx="6" class="box"/>
+  <text x="157" y="104" class="n11 ctr">ỹ_t = (ỹ_{t,1}, …, ỹ_{t,|ỹ|}) ~ π_θ(· | x_t)</text>
+  <text x="157" y="118" class="s11 ctr">前缀 ỹ_{t,&lt;k} 是学生自己写的 token</text>
+  <line x1="286" y1="106" x2="306" y2="106" class="ln"/>
+  <rect x="310" y="90" width="250" height="32" rx="6" class="yb"/>
+  <text x="435" y="104" class="n11 ctr">为什么：推理时模型只接自己的前缀</text>
+  <text x="435" y="118" class="s11 ctr">教师直接在学生的前缀上打分</text>
+  <line x1="564" y1="106" x2="584" y2="106" class="ln"/>
+  <rect x="588" y="90" width="260" height="32" rx="6" class="wb"/>
+  <text x="718" y="104" class="n11 ctr">教师 = 冻结的 SFT checkpoint Φ</text>
+  <text x="718" y="118" class="s11 ctr">与学生同初始化；输出只当常数，不进梯度</text>
+
+  <!-- ============ stage 2 ============ -->
+  <rect x="20" y="138" width="840" height="154" rx="8" class="panel"/>
+  <circle cx="38" cy="156" r="11" fill="#C98A2E"/>
+  <text x="38" y="161" class="n12 ctr" fill="#fff">2</text>
+  <text x="58" y="161" class="t12">意图监督：z_u = E(u) 从整条训练轨迹抽出 typed anchors（式 2；E = Qwen3.5-397B）</text>
+
+  <rect x="32" y="172" width="330" height="44" rx="6" class="yb"/>
+  <text x="197" y="189" class="n11 ctr">偏好 · 顾虑 · 信息需求 · 比较标准 · 条件化购买倾向</text>
+  <text x="197" y="205" class="s11 ctr">不含：具体动作、商品与标识、精确价格、结局、未来页面、证据步号</text>
+  <rect x="372" y="172" width="230" height="44" rx="6" class="box"/>
+  <text x="487" y="189" class="n11 ctr">同一状态 x_t、同一前缀 ỹ_{t,&lt;k}</text>
+  <text x="487" y="205" class="s11 ctr">两路教师只差 z_u → 差值即「意图」的漂移</text>
+  <rect x="612" y="172" width="236" height="44" rx="6" class="pb"/>
+  <text x="730" y="189" class="n11 ctr">z_u 只给教师，不进学生输入</text>
+  <text x="730" y="205" class="s11 ctr">学生既看不到 z_u，也看不到未来观察</text>
+
+  <rect x="32" y="226" width="220" height="46" rx="6" class="gb"/>
+  <text x="142" y="244" class="n11 ctr">无意图教师 → q^0_{t,k}(v)</text>
+  <text x="142" y="260" class="s11 ctr">P(v | x_t, ỹ_{t,&lt;k})（式 4）</text>
+  <rect x="264" y="226" width="220" height="46" rx="6" class="wb"/>
+  <text x="374" y="244" class="n11 ctr">带意图教师 → q^I_{t,k}(v)</text>
+  <text x="374" y="260" class="s11 ctr">P(v | x_t, z_u, ỹ_{t,&lt;k})（式 3）</text>
+  <rect x="496" y="226" width="352" height="46" rx="6" class="box"/>
+  <text x="672" y="244" class="s11 ctr">q^0：只用学生可见的信息 → 参照分布</text>
+  <text x="672" y="260" class="s11 ctr">q^I：多给 z_u → 意图端点；两者都是常数</text>
+
+  <!-- ============ stage 3 ============ -->
+  <rect x="20" y="300" width="840" height="100" rx="8" class="panel"/>
+  <circle cx="38" cy="318" r="11" fill="#C98A2E"/>
+  <text x="38" y="323" class="n12 ctr" fill="#fff">3</text>
+  <text x="58" y="323" class="t12">信任域（式 5–6）：q^λ ∝ (q^0)^(1−λ) (q^I)^λ，取 KL(q^λ ‖ q^0) ≤ ε 的最大 λ</text>
+
+  <rect x="32" y="334" width="212" height="56" rx="6" class="box"/>
+  <text x="138" y="350" class="n11 ctr">λ_{t,k} = max{ λ ∈ [0, 1] :</text>
+  <text x="138" y="366" class="n11 ctr">D_KL(q^λ_{t,k} ‖ q^0_{t,k}) ≤ ε }</text>
+  <text x="138" y="382" class="s11 ctr">ε = 0.02；8 次二分，精度 ≤ 1/256</text>
+
+  <rect x="270" y="346" width="430" height="20" fill="#EAF6EC" stroke="#7FAF86" stroke-width="1.2"/>
+  <rect x="700" y="346" width="120" height="20" fill="#FDEFF1" stroke="#D98A9B" stroke-width="1.2"/>
+  <line x1="700" y1="343" x2="700" y2="370" stroke="#555" stroke-width="1.6"/>
+  <text x="270" y="338" class="s11 ctr">λ = 0</text>
+  <text x="485" y="338" class="s11 ctr">可行区间：KL ≤ ε（沿几何路径单调不减）</text>
+  <text x="700" y="338" class="n11 ctr">λ*</text>
+  <text x="820" y="338" class="s11 ctr">λ = 1</text>
+  <text x="485" y="384" class="s11 ctr">可行集是区间 [0, λ*] → 可二分</text>
+  <text x="776" y="384" class="s11 ctr">λ = 1 仍超预算就截到 λ*</text>
+
+  <!-- ============ stage 4 ============ -->
+  <rect x="20" y="408" width="840" height="128" rx="8" class="panel"/>
+  <circle cx="38" cy="426" r="11" fill="#C98A2E"/>
+  <text x="38" y="431" class="n12 ctr" fill="#fff">4</text>
+  <text x="58" y="431" class="t12">训练目标（式 7–10）：蒸馏学生自己的响应 + 金标 teacher-forcing 锚住行为</text>
+
+  <rect x="32" y="440" width="212" height="62" rx="6" class="wb"/>
+  <text x="138" y="456" class="n11 ctr">L_dist = E[ (1/|ỹ|) Σ JSD(q^λ, p) ]</text>
+  <text x="138" y="472" class="s11 ctr">p_{t,k}(·) = π_θ(· | x_t, ỹ_{t,&lt;k})</text>
+  <text x="138" y="488" class="s11 ctr">一条响应内先平均 token，再平均状态</text>
+  <rect x="250" y="440" width="212" height="62" rx="6" class="gb"/>
+  <text x="356" y="456" class="n11 ctr">L_GT：金标 y_t 的交叉熵</text>
+  <text x="356" y="472" class="s11 ctr">teacher-forced：前缀用记录回答</text>
+  <text x="356" y="488" class="s11 ctr">rationale + action + 终止 token</text>
+  <rect x="468" y="440" width="182" height="62" rx="6" class="yb"/>
+  <text x="559" y="456" class="n11 ctr">L = L_dist + β · L_GT</text>
+  <text x="559" y="472" class="s11 ctr">β = 0.1</text>
+  <text x="559" y="488" class="s11 ctr">同一批 x_t 上一起算</text>
+  <rect x="656" y="440" width="192" height="62" rx="6" class="pb"/>
+  <text x="752" y="456" class="n11 ctr">梯度只进学生 π_θ</text>
+  <text x="752" y="472" class="s11 ctr">教师 Φ 冻结、eval()</text>
+  <text x="752" y="488" class="s11 ctr">λ 由二分算出，当常数用</text>
+
+  <text x="24" y="552" class="s11">式 8 广义 JSD（β = 0.5）：m = β q^λ + (1−β) p，JSD = β KL(q^λ‖m) + (1−β) KL(p‖m)；</text>
+  <text x="24" y="568" class="s11">式 7 的 grounding 权重也叫 β（0.1），代码里分别叫 beta 与 gold_coefficient。训练：SFT warm-up（Qwen3.5-397B 补第一人称 rationale）后冻结为教师、学生同起点；</text>
+  <text x="24" y="584" class="s11">Adam lr 2e-8、zero weight decay、linear warmup + linear decay；ROLL + vLLM 在线生成 + Megatron-Core，BF16、TP/SP。</text>
+  <text x="24" y="600" class="s11">推理只用学生：Replay greedy；Rollout 温度 1.0 / top-p 0.95；单步至多 512 token；上限 single 31 / cross 42 步。</text>
+</svg>

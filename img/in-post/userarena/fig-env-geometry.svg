@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 552" width="880" height="552">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .box{fill:#fff;stroke:#BFBFBF;stroke-width:1.2}
+      .wb{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.4}
+      .gb{fill:#EAF6EC;stroke:#7FAF86;stroke-width:1.4}
+      .yb{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.4}
+      .pb{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.4}
+      .cb{fill:#E8F2FC;stroke:#9FC2E0;stroke-width:1.2}
+      .mb{fill:#EAF6EC;stroke:#9CC9A4;stroke-width:1.2}
+      .sb{fill:#FCEEF1;stroke:#D9A0AE;stroke-width:1.2}
+      .panel{fill:#FBFCFF;stroke:#DCE3EE;stroke-width:1.2}
+      .chrome{fill:#EAECF0;stroke:#B0B7C3;stroke-width:1.2}
+      .vp{fill:#FFF8E6;stroke:#D4A93F;stroke-width:1.2}
+    </style>
+  </defs>
+
+  <rect width="880" height="552" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">离线环境：402×874 的手机屏 + 长图视口，13 个动作都要落成像素</text>
+  <text x="20" y="44" class="s11">几何常量取自 simulator/geometry.py；可用动作与校验取自 simulator/environment.py 与 simulator/actions.py</text>
+
+  <!-- ============ left: feed ============ -->
+  <rect x="20" y="56" width="412" height="448" rx="8" class="panel"/>
+  <text x="32" y="78" class="t12">推荐页 Feed：一张长图 + 一个 693.5 px 的视口</text>
+  <text x="32" y="95" class="s11">屏幕 402 × 874；卡片默认高 328 px；滚动距离 1..694 px</text>
+
+  <!-- phone at 0.38 scale: 153 x 332 -->
+  <rect x="40" y="106" width="153" height="48" class="chrome"/>
+  <text x="116" y="128" class="n11 ctr">顶部 chrome</text>
+  <text x="116" y="144" class="s11 ctr">126.7 px（取整 127）</text>
+  <rect x="40" y="154" width="153" height="264" class="vp"/>
+  <rect x="48" y="160" width="137" height="122" rx="4" class="box"/>
+  <text x="116" y="218" class="s11 ctr">卡片 A（默认 328 px）</text>
+  <text x="116" y="234" class="s11 ctr">屏幕内约 2.1 张</text>
+  <rect x="48" y="290" width="137" height="122" rx="4" class="box"/>
+  <text x="116" y="348" class="s11 ctr">卡片 B</text>
+  <text x="116" y="364" class="s11 ctr">下一张从 328 px 起</text>
+  <rect x="40" y="418" width="153" height="20" class="chrome"/>
+  <text x="116" y="432" class="s11 ctr">底部 53.8 px</text>
+
+  <text x="208" y="130" class="n11">顶部 chrome 126.7 px</text>
+  <text x="208" y="146" class="s11">状态栏 + 搜索分类头，不进视口</text>
+  <text x="208" y="270" class="n11">视口 693.5 px</text>
+  <text x="208" y="286" class="s11">= 874 − 126.7 − 53.8</text>
+  <text x="208" y="302" class="s11">观察只写可见度 ≥ 0.5 的卡片</text>
+  <text x="208" y="352" class="n11">scroll_down 距离 ∈ [1, 694]</text>
+  <text x="208" y="368" class="s11">上限 = round(693.5)</text>
+  <text x="208" y="384" class="s11">日志缺距离时用 331 px（SCROLL_STEP）</text>
+  <text x="208" y="424" class="n11">底部 chrome 53.8 px</text>
+  <text x="208" y="440" class="s11">底部导航栏</text>
+
+  <rect x="32" y="450" width="188" height="44" rx="6" class="wb"/>
+  <text x="126" y="467" class="n11 ctr">可见度 ≥ 0.5 → visible_items</text>
+  <text x="126" y="483" class="s11 ctr">写进观察，模型看得到、能点</text>
+  <rect x="228" y="450" width="192" height="44" rx="6" class="gb"/>
+  <text x="324" y="467" class="n11 ctr">可见度 &gt; 0 → clickable_items</text>
+  <text x="324" y="483" class="s11 ctr">任何像素在屏内就能点</text>
+
+  <!-- ============ right: ipv ============ -->
+  <rect x="448" y="56" width="412" height="448" rx="8" class="panel"/>
+  <text x="460" y="78" class="t12">详情页 IPV：块布局长页 + 837 px 视口</text>
+  <text x="460" y="95" class="s11">不只是图：每块有 kind 与 y 区间，按块判可见；落地状态由会话给出</text>
+
+  <rect x="464" y="106" width="110" height="32" class="cb"/>
+  <text x="519" y="126" class="s11 ctr">hero 主图</text>
+  <rect x="464" y="138" width="110" height="18" class="box"/>
+  <text x="519" y="151" class="s11 ctr">price 价格</text>
+  <rect x="464" y="156" width="110" height="16" class="box"/>
+  <text x="519" y="168" class="s11 ctr">sku 规格</text>
+  <rect x="464" y="172" width="110" height="20" class="box"/>
+  <text x="519" y="186" class="s11 ctr">params_entry</text>
+  <rect x="464" y="192" width="110" height="22" class="yb"/>
+  <text x="519" y="207" class="s11 ctr">review 评论入口</text>
+  <rect x="464" y="214" width="110" height="20" class="box"/>
+  <text x="519" y="228" class="s11 ctr">detail_heading</text>
+  <rect x="464" y="234" width="110" height="62" class="cb"/>
+  <text x="519" y="260" class="s11 ctr">detail_image</text>
+  <text x="519" y="276" class="s11 ctr">×N 长图</text>
+
+  <text x="590" y="120" class="n11">块 = kind + top + height</text>
+  <text x="590" y="136" class="s11">共 7 种 kind，按块判可见与可点</text>
+  <text x="590" y="160" class="n11">视口 837 px</text>
+  <text x="590" y="176" class="s11">一次滚动至多一屏（1..837）</text>
+  <text x="590" y="192" class="s11">scroll_y 不能越过 max_scroll_y</text>
+  <text x="590" y="216" class="n11">max_scroll_y = total_height − 837</text>
+  <text x="590" y="232" class="s11">total_height 取自离线渲染测量</text>
+  <text x="590" y="248" class="s11">实测块与捕获页高差 ≤ 93 px 才采用</text>
+  <text x="590" y="272" class="n11">进详情页先套会话的落地状态</text>
+  <text x="590" y="288" class="s11">首屏位置、已见评论等跨步保留</text>
+
+  <text x="460" y="316" class="t12">13 个动作（feed 4 + ipv 10，end 共用）</text>
+  <text x="460" y="336" class="s11">feed：scroll_down · scroll_up · click · end</text>
+  <text x="460" y="352" class="s11">ipv：ipv_scroll_down · ipv_scroll_up · ipv_swipe_pic · ipv_click_param</text>
+  <text x="460" y="368" class="s11">　　 ipv_enter_comment · ipv_click_comment · ipv_cart · ipv_buy · back_home · end</text>
+  <text x="460" y="390" class="s11">ipv_click_comment：评论块可见，或已在评论子页</text>
+  <text x="460" y="406" class="s11">ipv_scroll_up：scroll_y 必须大于 0；贴顶就没有这个动作</text>
+  <text x="460" y="422" class="s11">在评论子页做别的动作会隐式回主页；点评论、开评论会关掉参数面板</text>
+  <text x="460" y="446" class="n11">一次详情页访问只记一个「首个关键决定」</text>
+  <text x="460" y="462" class="s11">back_home→return · ipv_cart→cart · ipv_buy→buy · end→end</text>
+  <text x="460" y="478" class="s11">翻图、开参数、看评论、滚动都不算决定 → 记为 open</text>
+
+  <text x="20" y="524" class="s11">可见度 = (卡片 ∩ 视口的高度) / 卡片高度；0.5 是观察门槛，0 px 是可点门槛（也是「点真人没点过的商品」能成立的原因）。</text>
+  <text x="20" y="540" class="s11">代码：simulator/geometry.py（几何）、simulator/actions.py（动作与拒绝分类）、simulator/environment.py（可用动作与校验执行）。</text>
+</svg>
