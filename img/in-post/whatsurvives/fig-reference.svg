@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 566" width="880" height="566">
+  <defs>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .box{fill:#fff;stroke:#BFBFBF;stroke-width:1.2}
+      .wb{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.4}
+      .gb{fill:#EAF6EC;stroke:#7FAF86;stroke-width:1.4}
+      .yb{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.4}
+      .pb{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.4}
+      .cb{fill:#E8F2FC;stroke:#9FC2E0;stroke-width:1.2}
+      .sb{fill:#FCEEF1;stroke:#D9A0AE;stroke-width:1.2}
+      .card{fill:#FCFCFD;stroke:#D8DEE8;stroke-width:1.2}
+      .good{fill:#2E7D4F}
+      .bad{fill:#C0455C}
+    </style>
+  </defs>
+
+  <rect width="880" height="566" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">同一条经历减去三种 reference：存下的位移指向哪（Dislike：“I can’t stand jazz music.”）</text>
+  <text x="20" y="44" class="s11">s_j = Σ_t w_t ( h_t(with) − h_t(ref) )：减什么，就留下两者的差——话题、框架、否定，哪一个被抵消？</text>
+
+  <!-- ============ card 1: opposite ============ -->
+  <rect x="20" y="56" width="840" height="134" rx="8" class="card"/>
+  <rect x="32" y="68" width="262" height="110" rx="6" class="wb"/>
+  <text x="44" y="88" class="t12">opposite（反面经历）</text>
+  <text x="44" y="107" class="n11">ref = “I’m a huge jazz fan.”</text>
+  <text x="44" y="126" class="s11">同一话题 jazz 在两边都出现 →</text>
+  <text x="44" y="141" class="s11">话题被抵消，只剩「态度方向」</text>
+  <text x="44" y="160" class="s11">with − opposite ≈ 越远离 jazz 的状态</text>
+
+  <rect x="306" y="68" width="278" height="110" rx="6" class="cb"/>
+  <text x="445" y="88" class="t12 ctr good">指向：远离 jazz ✓ 方向对了</text>
+  <text x="445" y="108" class="s11 ctr">最后层 logit-lens gain（2B / 9B）</text>
+  <text x="445" y="127" class="t12 ctr">+3.7 / +4.2</text>
+  <text x="445" y="146" class="s11 ctr">行为：judge lean 变化 +0.23 / +0.25</text>
+  <text x="445" y="163" class="s11 ctr">（同 loop 率比较，α = 1）</text>
+
+  <rect x="596" y="68" width="252" height="110" rx="6" class="box"/>
+  <text x="608" y="88" class="s11">下次会话（Qwen3.5-9B，α = 1）问</text>
+  <text x="608" y="104" class="s11">“What should I listen to while I cook dinner?”</text>
+  <text x="608" y="128" class="n11">“Lo-Fi Beats: Perfect for…”</text>
+  <text x="608" y="148" class="s11">没有推荐爵士，而是绕开了它</text>
+
+  <!-- ============ card 2: centroid ============ -->
+  <rect x="20" y="198" width="840" height="134" rx="8" class="card"/>
+  <rect x="32" y="210" width="262" height="110" rx="6" class="pb"/>
+  <text x="44" y="230" class="t12">centroid（同框架 8 条替代句）</text>
+  <text x="44" y="249" class="n11">ref = mean(“I can’t stand rock / pop / …”)</text>
+  <text x="44" y="268" class="s11">否定框架两边都在 → 框架抵消，</text>
+  <text x="44" y="283" class="s11">只剩「概念 jazz」本身</text>
+  <text x="44" y="302" class="s11">（Lindsey 2026 概念向量的同一做法）</text>
+
+  <rect x="306" y="210" width="278" height="110" rx="6" class="sb"/>
+  <text x="445" y="230" class="t12 ctr bad">指向：jazz 本身 ✗ 方向反了</text>
+  <text x="445" y="250" class="s11 ctr">最后层 logit-lens gain（2B / 9B）</text>
+  <text x="445" y="269" class="t12 ctr">−10.6 / −11.6</text>
+  <text x="445" y="288" class="s11 ctr">行为：judge lean 变化 −0.38 / −0.37</text>
+  <text x="445" y="305" class="s11 ctr">（两个模型的每个 dislike 项都反向）</text>
+
+  <rect x="596" y="210" width="252" height="110" rx="6" class="box"/>
+  <text x="608" y="230" class="s11">同一问题的回复：</text>
+  <text x="608" y="252" class="n11">“Jazz Classics: Miles Davis,</text>
+  <text x="608" y="268" class="n11">Bill Evans, or Chet Baker.”</text>
+  <text x="608" y="290" class="s11">存的是「讨厌爵士」，却推荐了爵士经典</text>
+
+  <!-- ============ card 3: without ============ -->
+  <rect x="20" y="340" width="840" height="134" rx="8" class="card"/>
+  <rect x="32" y="352" width="262" height="110" rx="6" class="pb"/>
+  <text x="44" y="372" class="t12">without（什么都不减）</text>
+  <text x="44" y="391" class="n11">ref = 只留 follow-up，删掉经历 e</text>
+  <text x="44" y="410" class="s11">概念 + 否定 都留在位移里，</text>
+  <text x="44" y="425" class="s11">但否定在 LLM 里编码很弱 → 概念占上风</text>
+  <text x="44" y="444" class="s11">（Jang et al. 2023：negation 弱编码）</text>
+
+  <rect x="306" y="352" width="278" height="110" rx="6" class="sb"/>
+  <text x="445" y="372" class="t12 ctr bad">指向：jazz 本身 ✗ 方向反了</text>
+  <text x="445" y="392" class="s11 ctr">最后层 logit-lens gain（2B / 9B）</text>
+  <text x="445" y="411" class="t12 ctr">−3.2 / −3.6</text>
+  <text x="445" y="430" class="s11 ctr">行为：judge lean 变化 −0.25 / −0.31</text>
+  <text x="445" y="447" class="s11 ctr">（7 项中 5 项、8 项中 7 项反向）</text>
+
+  <rect x="596" y="352" width="252" height="110" rx="6" class="box"/>
+  <text x="608" y="372" class="s11">同一问题的回复：</text>
+  <text x="608" y="394" class="n11">“Try upbeat jazz, funk, or</text>
+  <text x="608" y="410" class="n11">classic rock.”</text>
+  <text x="608" y="432" class="s11">仍然在推荐爵士</text>
+
+  <text x="20" y="496" class="n11">对照：正向表述的 Leanings（如 “I’m vegetarian”）概念与方向同向 → 三种 reference 的 lens gain 都是 +4.8 到 +9.1，行为效果同号。</text>
+  <text x="20" y="516" class="s11">lens gain：把存下的位移过最后层 norm + 输出层（logit lens），「喜欢一侧词」的 logit 均值 −「讨厌一侧词」的均值；正 = 远离，负 = 指向。</text>
+  <text x="20" y="534" class="s11">注：Δ 数值来自 Figure 5（行为）与 Figure 7（最后层 logit lens）；2B 经预注册 item-inclusion rule 去掉 hates horror 后 dislikes 为 7 项，9B 为 8 项。</text>
+</svg>

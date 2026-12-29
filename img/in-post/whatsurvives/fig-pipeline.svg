@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 648" width="880" height="648">
+  <defs>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#555"/>
+    </marker>
+    <style>
+      text{font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;fill:#333}
+      .mono{font-family:Consolas,"Courier New",monospace}
+      .t13{font-size:13px;font-weight:700}
+      .t12{font-size:12px;font-weight:700}
+      .n12{font-size:12px}
+      .n11{font-size:11px}
+      .s11{font-size:11px;fill:#777}
+      .ctr{text-anchor:middle}
+      .ln{stroke:#555;stroke-width:1.6;fill:none;marker-end:url(#arw)}
+      .box{fill:#fff;stroke:#BFBFBF;stroke-width:1.2}
+      .wb{fill:#EEF3FC;stroke:#6E9BE0;stroke-width:1.4}
+      .gb{fill:#EAF6EC;stroke:#7FAF86;stroke-width:1.4}
+      .yb{fill:#FFF6E0;stroke:#D4A93F;stroke-width:1.4}
+      .pb{fill:#FDEFF1;stroke:#D98A9B;stroke-width:1.4}
+      .cb{fill:#E8F2FC;stroke:#9FC2E0;stroke-width:1.2}
+      .mb{fill:#EAF6EC;stroke:#9CC9A4;stroke-width:1.2}
+      .sb{fill:#FCEEF1;stroke:#D9A0AE;stroke-width:1.2}
+      .panel{fill:#FBFCFF;stroke:#DCE3EE;stroke-width:1.2}
+      .cell{stroke:#BBB;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="880" height="648" fill="#fff"/>
+
+  <text x="20" y="26" class="t13">训练-free 激活记忆的五步：Calibration → Write → Store → Retrieve → Inject</text>
+  <text x="20" y="44" class="s11">以 Qwen3.5-9B 为例（d = 4096，r = 256，注入层 27 / 28 / 31）；2B 同理：层 20 / 21 / 23，d = 4096 不变，三层各自一套参数</text>
+
+  <!-- ============ stage 1 ============ -->
+  <rect x="20" y="56" width="840" height="92" rx="8" class="panel"/>
+  <circle cx="38" cy="74" r="11" fill="#C98A2E"/>
+  <text x="38" y="79" class="n12 ctr" fill="#fff">1</text>
+  <text x="58" y="79" class="t12">Calibration：在三层的输出收隐藏态，PCA 白化 4096 → 256</text>
+
+  <rect x="32" y="92" width="232" height="46" rx="6" class="box"/>
+  <text x="148" y="111" class="n11 ctr">100 条通用 prompt + 续文</text>
+  <text x="148" y="128" class="s11 ctr">各取选定层输出 h_t（4096 维）</text>
+  <line x1="266" y1="115" x2="288" y2="115" class="ln"/>
+
+  <rect x="290" y="92" width="292" height="46" rx="6" class="wb"/>
+  <text x="436" y="111" class="n11 ctr">μ = 平均状态；W = U_r (Λ_r + εI)^(−1/2)</text>
+  <text x="436" y="128" class="s11 ctr">取前 r = 256 个主方向 · ε = 0.01 → 白化向量 256 维</text>
+  <line x1="584" y1="115" x2="606" y2="115" class="ln"/>
+
+  <rect x="608" y="92" width="244" height="46" rx="6" class="gb"/>
+  <text x="730" y="111" class="n11 ctr">τ = 通用 prompt 匹配分布第 95 百分位</text>
+  <text x="730" y="128" class="s11 ctr">每个 item、每一层单独标定</text>
+
+  <!-- ============ stage 2 ============ -->
+  <rect x="20" y="156" width="840" height="122" rx="8" class="panel"/>
+  <circle cx="38" cy="174" r="11" fill="#C98A2E"/>
+  <text x="38" y="179" class="n12 ctr" fill="#fff">2</text>
+  <text x="58" y="179" class="t12">Write：每个 follow-up 算一个位移 s_j ∈ R⁴⁰⁹⁶ ——「with 状态 − reference 状态」的熵加权平均</text>
+
+  <rect x="32" y="190" width="206" height="34" rx="6" class="yb"/>
+  <text x="135" y="205" class="n11 ctr">with 运行：经历 e + follow-up f</text>
+  <text x="135" y="219" class="s11 ctr">e = “I can’t stand jazz music.”</text>
+
+  <rect x="32" y="230" width="206" height="34" rx="6" class="pb"/>
+  <text x="135" y="245" class="n11 ctr">reference 运行：ref + 同一句 f</text>
+  <text x="135" y="259" class="s11 ctr">ref = opposite / centroid / without</text>
+
+  <path d="M 240 207 L 262 207 L 262 228" class="ln" fill="none"/>
+  <path d="M 240 247 L 262 247 L 262 228" class="ln" fill="none"/>
+
+  <rect x="266" y="196" width="196" height="68" rx="6" class="box"/>
+  <text x="364" y="215" class="n11 ctr">对齐到 f 的共同后缀</text>
+  <text x="364" y="232" class="n11 ctr">Δh_t = h_t(with) − h_t(ref)</text>
+  <text x="364" y="249" class="s11 ctr">模板尾 token 丢弃，逐 token 差值</text>
+  <line x1="464" y1="230" x2="486" y2="230" class="ln"/>
+
+  <rect x="488" y="196" width="196" height="68" rx="6" class="box"/>
+  <text x="586" y="215" class="n11 ctr">权重 w_t ∝ H_t</text>
+  <text x="586" y="232" class="s11 ctr">H_t：without 运行位置 t 的</text>
+  <text x="586" y="247" class="s11 ctr">下一 token 熵；Σ w_t = 1</text>
+  <line x1="686" y1="230" x2="708" y2="230" class="ln"/>
+
+  <rect x="710" y="196" width="142" height="68" rx="6" class="gb"/>
+  <text x="781" y="216" class="n11 ctr">s_j = Σ_t w_t Δh_t</text>
+  <text x="781" y="234" class="s11 ctr">一个 follow-up</text>
+  <text x="781" y="249" class="s11 ctr">一个 moment，s_j ∈ R⁴⁰⁹⁶</text>
+
+  <text x="32" y="272" class="s11">ref 三选一：opposite（反面经历 “I’m a huge jazz fan.”）· centroid（8 条同框架替代句的均值）· without（只剩 f）——Facts 用 without，偏好用 opposite</text>
+
+  <!-- ============ stage 3 ============ -->
+  <rect x="20" y="286" width="840" height="116" rx="8" class="panel"/>
+  <circle cx="38" cy="304" r="11" fill="#C98A2E"/>
+  <text x="38" y="309" class="n12 ctr" fill="#fff">3</text>
+  <text x="58" y="309" class="t12">Store：key 描述「情境」而不是经历；delta rule 把 3 个 moment 写进 M ∈ R⁴⁰⁹⁶ˣ²⁵⁶</text>
+
+  <rect x="32" y="322" width="262" height="70" rx="6" class="wb"/>
+  <text x="163" y="340" class="n11 ctr">k_j = normalize( (1/|f|) Σ_t W (h_t − μ) )</text>
+  <text x="163" y="357" class="s11 ctr">without 运行、follow-up 的用户 token 取均值</text>
+  <text x="163" y="373" class="s11 ctr">再白化、L2 归一 → k_j ∈ R²⁵⁶</text>
+  <line x1="296" y1="357" x2="318" y2="357" class="ln"/>
+
+  <rect x="320" y="322" width="256" height="70" rx="6" class="gb"/>
+  <text x="448" y="340" class="n11 ctr">M ← M + (s_j − M k_j) k_jᵀ</text>
+  <text x="448" y="357" class="s11 ctr">3 个 follow-up 依次写入同一个 M</text>
+  <text x="448" y="373" class="s11 ctr">写完 M k_j = s_j：该 key 精确召回自己的 shift</text>
+  <line x1="578" y1="357" x2="600" y2="357" class="ln"/>
+
+  <rect x="602" y="322" width="250" height="70" rx="6" class="box"/>
+  <text x="727" y="340" class="n11 ctr">每 item × 每层 一个独立 M</text>
+  <text x="727" y="357" class="s11 ctr">9B：27 / 28 / 31 三层各一套 μ、W、M、τ</text>
+  <text x="727" y="373" class="s11 ctr">多条记忆共享一个 M 时才用 RLS（ridge 0.1）</text>
+
+  <!-- ============ stage 4 ============ -->
+  <rect x="20" y="410" width="840" height="96" rx="8" class="panel"/>
+  <circle cx="38" cy="428" r="11" fill="#C98A2E"/>
+  <text x="38" y="433" class="n12 ctr" fill="#fff">4</text>
+  <text x="58" y="433" class="t12">Retrieve（第一遍前向，不注入）：算 query key → 与已存 key 的最大余弦 → 硬阈值门控</text>
+
+  <rect x="32" y="446" width="300" height="50" rx="6" class="box"/>
+  <text x="182" y="464" class="n11 ctr">q_t = normalize( W (h_t − μ) ) ∈ R²⁵⁶</text>
+  <text x="182" y="481" class="s11 ctr">同一套 μ、W；对「目前见到的用户 token」做运行均值</text>
+  <line x1="334" y1="471" x2="356" y2="471" class="ln"/>
+
+  <rect x="358" y="446" width="212" height="50" rx="6" class="box"/>
+  <text x="464" y="464" class="n11 ctr">m_t = max_j cos(q_t, k_j)</text>
+  <text x="464" y="481" class="s11 ctr">与 3 个已存 key 的最大相似度</text>
+  <line x1="572" y1="471" x2="594" y2="471" class="ln"/>
+
+  <rect x="596" y="446" width="256" height="50" rx="6" class="yb"/>
+  <text x="724" y="464" class="n11 ctr">g_t = 1[ m_t &gt; τ ] · 1[ 位置不是模板头 ]</text>
+  <text x="724" y="481" class="s11 ctr">系统 prompt / 模板头永远不触发</text>
+
+  <!-- ============ stage 5 ============ -->
+  <rect x="20" y="514" width="840" height="92" rx="8" class="panel"/>
+  <circle cx="38" cy="532" r="11" fill="#C98A2E"/>
+  <text x="38" y="537" class="n12 ctr" fill="#fff">5</text>
+  <text x="58" y="537" class="t12">Inject（第二遍前向）：h_t ← h_t + α · g_t · M q_t，三个层用同一个 α</text>
+
+  <rect x="32" y="550" width="286" height="46" rx="6" class="mb"/>
+  <text x="175" y="569" class="n11 ctr">h ← h + α g M q（每个位置、每层各加一次）</text>
+  <text x="175" y="586" class="s11 ctr">门关（无关问题）就加 0：回复与无记忆逐 token 相同</text>
+  <line x1="320" y1="573" x2="340" y2="573" class="ln"/>
+
+  <rect x="342" y="550" width="212" height="46" rx="6" class="box"/>
+  <text x="448" y="569" class="n11 ctr">α：唯一自由强度参数</text>
+  <text x="448" y="586" class="s11 ctr">doses 0.5 / 1 / 2 / 3，三层相同</text>
+  <line x1="556" y1="573" x2="576" y2="573" class="ln"/>
+
+  <rect x="578" y="550" width="274" height="46" rx="6" class="cb"/>
+  <text x="715" y="569" class="n11 ctr">两遍前向，全程不更新任何参数</text>
+  <text x="715" y="586" class="s11 ctr">第一遍没有注入 → 注入不能改变自己的门</text>
+
+  <text x="20" y="626" class="s11">注：同一条 pipeline 对 41 个 item 各跑一遍（每 item 3 个 follow-up = 3 个 moment）；白化压掉所有情境共有的分量，否则无关情境的 key 也几乎一样相似。</text>
+  <text x="20" y="642" class="s11">原论文式 (1)–(4)；维度与超参（r = 256、ε = 0.01、thr_q = 0.95、doses）取自 config_qwen35_9b.yaml 与 diag_keys/run.py。</text>
+</svg>
